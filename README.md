@@ -121,6 +121,11 @@ across signs in to live's Freedom afresh: its `/amber` sign-in does not carry
 over. Point a build at `/amber` only to test, and `/acceptance` then needs
 `test-bed` to accept it.
 
+**A build with Freedom.Client 0.3.0 or later needs each tablet to sign in
+again**, and the site to run the Freedom that takes X-Wing keys; an older one
+refuses the sign-in. Until then the tablet works on the settings it already
+holds, and takes no new ones.
+
 `CallbackUri` defaults to
 `org.thebleedingdeacons.intergroup.register.freedom://auth`, which is what
 `Platforms/Android/FreedomCallbackActivity.cs` catches; the Freedom admin's
