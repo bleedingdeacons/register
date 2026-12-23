@@ -154,6 +154,20 @@ Feature: Finishing the meeting
       When the meeting is finished
       Then Unity is told "Ann B" accepted version "2.1" of policy 42
 
+    # In July, when a British tablet's clock is an hour ahead of UTC.
+    Scenario: The time of consent is sent as it was given, in summer too
+      Given the cached privacy policy is version "2.1"
+      And "Ann B" accepted the privacy policy at "2026-07-01T18:30:00Z"
+      When the meeting is finished
+      Then Unity is told "Ann B" accepted at "2026-07-01T18:30:00Z"
+
+    Scenario: So is a new member's
+      Given the cached privacy policy is version "2.1"
+      And "Fay H" is added at the meeting as a GSR of "Monday Step"
+      And "Fay H" accepted the privacy policy at "2026-07-01T18:30:00Z"
+      When the meeting is finished
+      Then Unity is told "Fay H" accepted at "2026-07-01T18:30:00Z"
+
   Rule: What Unity does not take is not lost
 
     Unity can fail to take a change in two ways. Unreachable — no answer, a
