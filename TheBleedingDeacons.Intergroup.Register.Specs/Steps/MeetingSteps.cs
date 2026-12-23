@@ -225,6 +225,17 @@ public sealed class MeetingSteps(World world)
 		call.Str("accepted_at").ShouldNotBeNullOrEmpty();
 	}
 
+	[Then(@"^Unity is told ""([^""]*)"" accepted at ""([^""]*)""$")]
+	public void ConsentTimeSent(string name, DateTimeOffset at)
+	{
+		var call = world.Unity.Posts($"/members/{world.CurrentMemberId(name)}/compliance").ShouldHaveSingleItem();
+		var sent = call.Str("accepted_at").ShouldNotBeNull();
+
+		// Marked as UTC, so that Unity does not have to guess.
+		sent.ShouldEndWith("Z");
+		DateTimeOffset.Parse(sent, System.Globalization.CultureInfo.InvariantCulture).ShouldBe(at);
+	}
+
 	[Then(@"^the meeting finished with (\d+) errors? and (\d+) warnings?$")]
 	public void Outcome(int errors, int warnings)
 	{
