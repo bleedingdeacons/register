@@ -37,7 +37,7 @@ public partial class VerifyGroupViewModel : BaseViewModel
 	private readonly IGroupRepository _groupRepository;
 	private readonly IPositionRepository _positionRepository;
 	private readonly IPopupNotification _popupService;
-	private readonly IConfigurationService _configService;
+	private readonly IAttendanceSettings _configService;
 	private readonly IPrivacyPolicyCache _privacyPolicyCache;
 	private readonly ConsentRound _consentRound;
 
@@ -113,7 +113,7 @@ public partial class VerifyGroupViewModel : BaseViewModel
 		IGroupRepository groupRepository,
 		IPositionRepository positionRepository,
 		IPopupNotification popupService,
-		IConfigurationService configService,
+		IAttendanceSettings configService,
 		IPrivacyPolicyCache privacyPolicyCache,
 		ConsentRound consentRound)
 	{

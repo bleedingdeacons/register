@@ -12,7 +12,7 @@ public partial class MainPageViewModel : BaseViewModel
 {
 	private const string BaseTitle = "Intergroup Attendance Register";
 
-	private readonly IConfigurationService _configService;
+	private readonly IUnitySettings _configService;
 
 	[ObservableProperty]
 	[NotifyPropertyChangedFor(nameof(IsButtonsEnabled))]
@@ -26,7 +26,7 @@ public partial class MainPageViewModel : BaseViewModel
 	[ObservableProperty]
 	public string appVersion;
 
-	public MainPageViewModel(IConfigurationService configService)
+	public MainPageViewModel(IUnitySettings configService)
 	{
 		_configService = configService;
 		Title = BaseTitle;

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using System.Reflection;
 using TheBleedingDeacons.Intergroup.Register.Data;
+using TheBleedingDeacons.Intergroup.Register.Extensions;
 using TheBleedingDeacons.Intergroup.Register.Services;
 using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Models;
@@ -178,7 +179,7 @@ public static class MauiProgram
 		// Each sync and each upload asks for one, through the interface it needs, just below.
 		builder.Services.AddSingleton<Func<Task<UnityRestSharp>>>(sp =>
 		{
-			var configService = sp.GetRequiredService<IConfigurationService>();
+			var configService = sp.GetRequiredService<IUnitySettings>();
 			var logger = sp.GetRequiredService<ILogger<UnityRestSharp>>();
 			var platformClient = sp.GetRequiredService<HttpClient>();
 			return async () =>
@@ -265,7 +266,7 @@ public static class MauiProgram
 		// Settings has it switched off for this tablet.
 		builder.Services.AddSingleton(sp =>
 		{
-			var config = sp.GetRequiredService<IConfigurationService>();
+			var config = sp.GetRequiredService<ITabletSettings>();
 			return new OperatorLock(AppShell.OperatorRoutes, required: () => config.IsScreenCodeRequired);
 		});
 #if ANDROID
@@ -293,7 +294,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IEmailService>(provider =>
 		{
 			var dbContextFactory = provider.GetRequiredService<IDbContextFactory<MailDbContext>>();
-			var configService = provider.GetRequiredService<IConfigurationService>();
+			var configService = provider.GetRequiredService<ISmtpSettings>();
 
 			var smtpConfig = configService.GetSmtpConfiguration();
 
@@ -307,6 +308,9 @@ public static class MauiProgram
 				smtpConfig.EnableSsl
 			);
 		});
+
+		// Each part of the settings and of the email service, for what uses only that.
+		builder.Services.AddSettingsAndEmailParts();
 
 		// ── Views ─────────────────────────────────────────────────────
 		builder.Services.AddTransient<MailSettingsPage>();
@@ -409,7 +413,7 @@ public static class MauiProgram
 		if (!FreedomStartup.Start(mauiapp.Services))
 		{
 			mauiapp.Services.GetRequiredService<ILogShipper>()
-				.Ship(mauiapp.Services.GetRequiredService<IConfigurationService>().GetBetterStackConfiguration());
+				.Ship(mauiapp.Services.GetRequiredService<ILogShippingSettings>().GetBetterStackConfiguration());
 		}
 		return mauiapp;
 	}

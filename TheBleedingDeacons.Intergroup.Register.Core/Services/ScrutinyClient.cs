@@ -65,11 +65,11 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
         };
 
         private readonly HttpClient _httpClient;
-        private readonly IConfigurationService _configurationService;
+        private readonly IUnitySettings _configurationService;
 
         public ScrutinyClient(
             HttpClient httpClient,
-            IConfigurationService configurationService)
+            IUnitySettings configurationService)
         {
             _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
             _configurationService = configurationService ?? throw new ArgumentNullException(nameof(configurationService));

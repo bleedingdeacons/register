@@ -36,7 +36,7 @@ public partial class PositionEditViewModel : BaseViewModel
 	private readonly IPositionRepository _positionRepository;
 	private readonly MemberEditor _memberEditor;
 	private readonly IPopupNotification _popupService;
-	private readonly IConfigurationService _configService;
+	private readonly IAttendanceSettings _configService;
 
 	// The position whose holders are being managed
 	private Position? _position;
@@ -183,7 +183,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		IPositionRepository positionRepository,
 		MemberEditor memberEditor,
 		IPopupNotification popupService,
-		IConfigurationService configService)
+		IAttendanceSettings configService)
 	{
 		_positionRepository = positionRepository ?? throw new ArgumentNullException(nameof(positionRepository));
 		_memberEditor = memberEditor ?? throw new ArgumentNullException(nameof(memberEditor));
@@ -195,7 +195,7 @@ public partial class PositionEditViewModel : BaseViewModel
 
 	/// <summary>
 	/// Whether the "+ Add" button on the Edit Position page is shown.
-	/// Reads <see cref="IConfigurationService.IsAddPositionHolderEnabled"/>
+	/// Reads <see cref="IAttendanceSettings.IsAddPositionHolderEnabled"/>
 	/// per call so flipping the toggle in Settings takes effect on the next
 	/// page entry without an app restart. The view's OnAppearing raises a
 	/// PropertyChanged for this name to refresh the binding when the user

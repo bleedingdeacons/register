@@ -32,7 +32,7 @@ public partial class EditGroupViewModel : BaseViewModel
 	private readonly MemberEditor _memberEditor;
 	private readonly IPopupNotification _popupService;
 	private readonly IPhoneNumberService _phoneService;
-	private readonly IConfigurationService _configService;
+	private readonly IAttendanceSettings _configService;
 	private readonly IAttendanceRegistration<Group> _groupAttendance;
 
 	// The group whose GSRs are being managed
@@ -168,7 +168,7 @@ public partial class EditGroupViewModel : BaseViewModel
 		MemberEditor memberEditor,
 		IPopupNotification popupService,
 		IPhoneNumberService phoneService,
-		IConfigurationService configService,
+		IAttendanceSettings configService,
 		IAttendanceRegistration<Group> groupAttendance)
 	{
 		_memberEditor = memberEditor;

@@ -2,103 +2,12 @@
 
 namespace TheBleedingDeacons.Intergroup.Register.Services.Interfaces
 {
-	public interface IEmailService
+	/// <summary>
+	/// Everything the email service does. Take the part you use instead:
+	/// <see cref="IEmailSender"/>, <see cref="IEmailQueue"/> or <see cref="ISmtpConnection"/>.
+	/// </summary>
+	public interface IEmailService : IEmailSender, IEmailQueue, ISmtpConnection
 	{
-		// Properties
-		bool IsOfflineMode { get; set; }
-		int MaxRetries { get; set; }
-
-		// Circuit breaker state — observable by the UI to show email health
-		/// <summary>True when background processing is paused due to repeated failures.</summary>
-		bool IsCircuitOpen { get; }
-		/// <summary>Number of consecutive queue processing failures.</summary>
-		int ConsecutiveQueueFailures { get; }
-		/// <summary>Error message from the most recent failure, or null.</summary>
-		string? LastQueueError { get; }
-		/// <summary>UTC timestamp when the circuit breaker opened, or null.</summary>
-		DateTime? CircuitOpenedAt { get; }
-
-		// Events
-		event EventHandler<EmailSentEventArgs>? EmailSent;
-		event EventHandler<EmailFailedEventArgs>? EmailFailed;
-		event EventHandler<QueueProcessedEventArgs>? QueueProcessed;
-
-		/// <summary>
-		/// Fires when the background-queue circuit breaker transitions between
-		/// open (paused) and closed (running). Raised from background threads —
-		/// marshal to the UI thread in handlers if you touch bindable state.
-		/// </summary>
-		event EventHandler<CircuitStateChangedEventArgs>? CircuitStateChanged;
-
-		// Core email sending methods
-		/// <summary>
-		/// Sends an email immediately (or queues it if offline). When <paramref name="from"/>
-		/// is supplied (non-null, non-whitespace), it overrides the default From address
-		/// — which is otherwise the SMTP account username from the active
-		/// <see cref="SmtpConfiguration"/>. Use this when a feature has its own
-		/// sender identity (e.g. a compliance recipient sending audit-trail copies)
-		/// and shouldn't be attributed to the generic SMTP account. The override
-		/// is per-call: it does not mutate the service-wide default.
-		///
-		/// <para><paramref name="replyTo"/> sets the message's Reply-To header
-		/// independently of the From address. Use this to keep From aligned with
-		/// the SMTP login (so SPF/DMARC checks pass and the provider doesn't
-		/// rewrite the header) while still routing replies to a different
-		/// mailbox — the typical pattern for compliance/audit-trail emails.
-		/// Null or whitespace means "no Reply-To header".</para>
-		/// </summary>
-		Task<bool> SendEmailAsync(string to, string subject, string body, bool isHtml = false, string? from = null, string? cc = null, string? bcc = null, string? replyTo = null);
-
-		/// <summary>
-		/// Queues an email for background sending. <paramref name="from"/> behaves
-		/// the same way as on <see cref="SendEmailAsync"/>: a non-empty value
-		/// overrides the default From address for this email only and is persisted
-		/// onto the <c>QueuedEmail</c> row, so it survives an app restart and is
-		/// applied when the queue processor eventually sends the message.
-		///
-		/// <para><paramref name="replyTo"/> behaves the same way: a non-empty
-		/// value is persisted on the <c>QueuedEmail</c> row and applied as the
-		/// Reply-To header when the message is eventually sent, surviving an
-		/// app restart in between.</para>
-		/// </summary>
-		Task QueueEmailAsync(string to, string subject, string body, bool isHtml = false, string? from = null, string? cc = null, string? bcc = null, string? replyTo = null);
-
-		// Configuration methods
-		Task UpdateConfigurationAsync(SmtpConfiguration config);
-
-		// Queue management methods
-		Task<bool> ProcessQueueAsync();
-		Task<List<QueuedEmail>> GetQueuedEmailsAsync();
-		Task<List<QueuedEmail>> GetQueuedEmailsByStatusAsync(EmailStatus status);
-		Task<int> GetQueueCountAsync();
-		Task ClearQueueAsync();
-		Task ClearSentEmailsAsync();
-		Task RetryFailedEmailsAsync();
-		Task ResetRetryCountAsync();
-		Task ResetRetryCountAsync(int emailId);
-
-		// Testing and utility methods
-		Task<bool> TestSmtpConnectionAsync(SmtpConfiguration config);
-
-		/// <summary>
-		/// Lightweight probe: connects and authenticates against the SMTP server
-		/// using the given configuration, without sending any email. Use to
-		/// distinguish "network is reachable but SMTP broken" from "no network"
-		/// without dropping a test email into the user's inbox.
-		/// Returns a structured result so the UI can show the precise failure
-		/// reason (auth, timeout, DNS, TLS, etc.).
-		/// </summary>
-		Task<SmtpReachabilityResult> TestSmtpReachabilityAsync(SmtpConfiguration config, CancellationToken cancellationToken = default);
-
-		// Offline mode methods
-		void EnableOfflineMode();
-		void DisableOfflineMode();
-
-		/// <summary>
-		/// Resets the circuit breaker and resumes background queue processing.
-		/// Call after updating SMTP settings or resolving the underlying issue.
-		/// </summary>
-		void ResetCircuitBreaker();
 	}
 
 	#region Event Argument Classes

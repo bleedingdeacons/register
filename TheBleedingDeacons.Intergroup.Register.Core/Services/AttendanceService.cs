@@ -19,7 +19,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	///   2. The <see cref="RegistrationEventLog"/> — crash-durable fsync'd
 	///      append-only log, used to rebuild the DB if it's lost or corrupted
 	///      between a registration and the end-of-meeting reconcile.
-	///      Gated by <see cref="IConfigurationService.IsRegistrationEventLogEnabled"/>;
+	///      Gated by <see cref="IAttendanceSettings.IsRegistrationEventLogEnabled"/>;
 	///      when disabled the DB is still written, just without the belt-and-braces.
 	///
 	/// The DB is written first. If the DB write succeeds but the log write
@@ -37,11 +37,11 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<AttendanceService>();
 
-		private readonly IEmailService _emailService;
+		private readonly IEmailSender _emailService;
 		private readonly IEmailTemplateService _emailTemplate;
 		private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
 		private readonly RegistrationEventLog _eventLog;
-		private readonly IConfigurationService _configService;
+		private readonly IAttendanceSettings _configService;
 
 		private readonly EventHandler<EmailSentEventArgs> _emailSentHandler;
 		private readonly EventHandler<EmailFailedEventArgs> _emailFailedHandler;
@@ -49,10 +49,10 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 
 		public AttendanceService(
 			IEmailTemplateService emailTemplate,
-			IEmailService emailService,
+			IEmailSender emailService,
 			IDbContextFactory<UnityDbContext> dbContextFactory,
 			RegistrationEventLog eventLog,
-			IConfigurationService configService)
+			IAttendanceSettings configService)
 		{
 			_emailService = emailService;
 			_emailTemplate = emailTemplate;

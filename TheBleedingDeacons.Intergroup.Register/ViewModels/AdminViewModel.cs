@@ -34,7 +34,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 
 		private readonly DataService _dataService;
 		private readonly IIntergroupMeetingRepository _intergroupMeetingRepository;
-		private readonly IConfigurationService _configService;
+		private readonly IUnitySettings _configService;
 		private readonly LocalRecords _localRecords;
 
 		// ── Meeting phase ────────────────────────────────────────────
@@ -221,7 +221,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		public AdminViewModel(
 			DataService dataService,
 			IIntergroupMeetingRepository intergroupMeetingRepository,
-			IConfigurationService configService,
+			IUnitySettings configService,
 			LocalRecords localRecords)
 		{
 			_dataService = dataService;

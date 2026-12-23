@@ -105,7 +105,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 
 				services.GetRequiredService<ILogShipper>().Ship(config.GetBetterStackConfiguration());
 
-				services.GetRequiredService<IEmailService>()
+				services.GetRequiredService<ISmtpConnection>()
 					.UpdateConfigurationAsync(config.GetSmtpConfiguration())
 					.SafeFireAndForget("FreedomSmtpLoad");
 			}
@@ -140,7 +140,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 
 				if (plan.Has(FreedomEffects.Smtp))
 				{
-					services.GetRequiredService<IEmailService>()
+					services.GetRequiredService<ISmtpConnection>()
 						.UpdateConfigurationAsync(config.GetSmtpConfiguration())
 						.SafeFireAndForget("FreedomSmtpUpdate");
 				}

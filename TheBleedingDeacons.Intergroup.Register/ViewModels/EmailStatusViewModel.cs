@@ -13,7 +13,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 	private static readonly ILogger Logger = AppLogger.ForContext<EmailStatusViewModel>();
 
 	private readonly IEmailService _emailService;
-	private readonly IConfigurationService _configService;
+	private readonly ISmtpSettings _configService;
 
 	private readonly Timer _refreshTimer;
 
@@ -83,7 +83,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 	[ObservableProperty]
 	private bool _isTestingConnection;
 
-	public EmailStatusViewModel(IEmailService emailService, IConfigurationService configService)
+	public EmailStatusViewModel(IEmailService emailService, ISmtpSettings configService)
 	{
 		_emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
 		_configService = configService ?? throw new ArgumentNullException(nameof(configService));

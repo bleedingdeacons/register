@@ -29,7 +29,7 @@ public interface IRegistrationWorkflow;
 /// subscribes to Clicked; at the tap, the button's ancestors are walked for
 /// an <see cref="IRegistrationWorkflow"/> page or popup. A button can opt out
 /// with <c>services:ClickSound.Off="True"</c>. The tablet's Settings switch
-/// (<see cref="IConfigurationService.IsButtonSoundEnabled"/>) is read at each
+/// (<see cref="ITabletSettings.IsButtonSoundEnabled"/>) is read at each
 /// tap, so flipping it takes effect at once.</para>
 /// </summary>
 public static class ClickSound
@@ -69,7 +69,7 @@ public static class ClickSound
 		if (sender is not Button button || GetOff(button) || !InWorkflow(button))
 			return;
 
-		var config = IPlatformApplication.Current?.Services.GetService<IConfigurationService>();
+		var config = IPlatformApplication.Current?.Services.GetService<ITabletSettings>();
 		if (config?.IsButtonSoundEnabled != true)
 			return;
 

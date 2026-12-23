@@ -24,7 +24,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	///      that was never applied.
 	///
 	///   2. The log is gated by
-	///      <see cref="IConfigurationService.IsComplianceEventLogEnabled"/>;
+	///      <see cref="IComplianceSettings.IsComplianceEventLogEnabled"/>;
 	///      when disabled the DB is still written, just without the
 	///      belt-and-braces.
 	///
@@ -45,7 +45,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	///      recipient failures must never invalidate the recorded acceptance.
 	///
 	/// The email path mirrors the welcome-email path almost exactly:
-	///   • Feature-gated by <see cref="IConfigurationService.IsComplianceAcceptanceEmailEnabled"/>;
+	///   • Feature-gated by <see cref="IComplianceSettings.IsComplianceAcceptanceEmailEnabled"/>;
 	///     off by default, no surprises on fresh installs.
 	///   • Members without a <c>PersonalEmail</c> on file are skipped silently.
 	///     Unity and the tablet's member form both require one, so this is
@@ -59,16 +59,16 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 
 		private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
 		private readonly ComplianceEventLog _eventLog;
-		private readonly IConfigurationService _configService;
-		private readonly IEmailService _emailService;
+		private readonly IComplianceSettings _configService;
+		private readonly IEmailSender _emailService;
 		private readonly IEmailTemplateService _emailTemplate;
 		private readonly IPrivacyPolicyCache _policyCache;
 
 		public ComplianceService(
 			IDbContextFactory<UnityDbContext> dbContextFactory,
 			ComplianceEventLog eventLog,
-			IConfigurationService configService,
-			IEmailService emailService,
+			IComplianceSettings configService,
+			IEmailSender emailService,
 			IEmailTemplateService emailTemplate,
 			IPrivacyPolicyCache policyCache)
 		{

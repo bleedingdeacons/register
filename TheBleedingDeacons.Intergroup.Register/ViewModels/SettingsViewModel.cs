@@ -446,7 +446,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// Two-way bound to a Switch on SettingsPage. When on, registering a
 		/// group via the Verify flow also registers any intergroup position
 		/// held by one of its members. See
-		/// <see cref="IConfigurationService.IsAutoRegisterPositionsOnGroupEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsAutoRegisterPositionsOnGroupEnabled"/>.
 		/// Same "no local backing field" approach as the event log toggle:
 		/// Preferences is the source of truth.
 		/// </summary>
@@ -467,7 +467,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// "No" opens that GSR's edit form directly (skipping the picker), and
 		/// tapping "Finished" on that edit form auto-registers attendance on
 		/// return. See
-		/// <see cref="IConfigurationService.IsSingleGsrShortcutEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsSingleGsrShortcutEnabled"/>.
 		/// Same "no local backing field" approach as the other toggles:
 		/// Preferences is the source of truth.
 		/// </summary>
@@ -487,7 +487,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// Position page shows an "+ Add" button that lets operators create
 		/// new holders for the position directly. When off, the button is
 		/// hidden — holders can only be created via the Unity API. See
-		/// <see cref="IConfigurationService.IsAddPositionHolderEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsAddPositionHolderEnabled"/>.
 		/// Defaults to off — fresh installs hide the button.
 		/// Same "no local backing field" approach as the other toggles:
 		/// Preferences is the source of truth.
@@ -510,7 +510,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <c>PersonalEmail</c> on file. Group registrations dedupe across
 		/// active GSRs and any cascaded position holders, so no member is
 		/// emailed twice from a single tap. See
-		/// <see cref="IConfigurationService.IsWelcomeEmailOnRegistrationEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsWelcomeEmailOnRegistrationEnabled"/>.
 		/// Defaults to off — fresh installs do not send any emails on
 		/// registration until an operator turns this on.
 		/// </summary>
@@ -528,7 +528,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. When on, every button on
 		/// the registration workflow plays a short click as it is tapped. See
-		/// <see cref="IConfigurationService.IsButtonSoundEnabled"/> and
+		/// <see cref="ITabletSettings.IsButtonSoundEnabled"/> and
 		/// <see cref="Services.ClickSound"/>. Defaults to on.
 		/// </summary>
 		public bool IsButtonSoundEnabled
@@ -545,7 +545,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. When on, Administration
 		/// and Settings ask for the tablet's screen code. See
-		/// <see cref="IConfigurationService.IsScreenCodeRequired"/> and
+		/// <see cref="ITabletSettings.IsScreenCodeRequired"/> and
 		/// <see cref="OperatorLock"/>. Defaults to on.
 		/// </summary>
 		public bool IsScreenCodeRequired
@@ -562,7 +562,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. When on, everything is
 		/// logged from Debug up. See
-		/// <see cref="IConfigurationService.IsDebugLoggingEnabled"/>. Defaults
+		/// <see cref="ITabletSettings.IsDebugLoggingEnabled"/>. Defaults
 		/// to on.
 		/// </summary>
 		public bool IsDebugLoggingEnabled

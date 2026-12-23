@@ -58,6 +58,23 @@ the one a platform detail would otherwise have been welded across, and the
 one a test drives. What stayed in the app, and why, is listed in Core's
 project file.
 
+### The upload, and what each part may ask for
+
+`ReconciliationService` runs the upload: it replays the two event logs, sends
+each stage in order, and clears the logs only if nothing failed. The stages are
+in `Services/Upload`: `MemberCreates`, `MemberUpdates`, `ConsentRecords`, then
+`AttendanceRecords`. They share one `UploadRun`, which holds the counts and the
+real id each new member was given. The order matters, because nobody can be
+registered before they exist on Unity.
+
+View models do not open the database. `MemberEditor` makes their changes to
+members, and `LocalRecords` clears the tablet.
+
+A class takes the smallest interface it needs. `IConfigurationService` and
+`IEmailService` are the whole of the settings and the email service; most code
+takes one part, such as `IUnitySettings` or `IEmailSender`. A new part has to be
+added to `AddSettingsAndEmailParts`, and a test fails if it is not.
+
 ### Tests and the specification
 
 They are not duplicates and none replaces another. Register.Tests and
