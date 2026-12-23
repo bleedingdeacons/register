@@ -1,0 +1,24 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/intergroup-meetings/501/register-officer",
+        "permissions": [
+            "intergroup-meetings:write"
+        ],
+        "body": {
+            "officer_id": 401,
+            "position_name": "Treasurer",
+            "officer_name": "Alex T"
+        }
+    },
+    "response": {
+        "status": 409,
+        "body": {
+            "success": false,
+            "error": {
+                "code": "already_registered",
+                "message": "Officer is already registered for this intergroup meeting"
+            }
+        }
+    }
+}

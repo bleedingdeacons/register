@@ -1,0 +1,82 @@
+{
+    "request": {
+        "method": "GET",
+        "path": "/integrity/v1/intergroup-meetings",
+        "permissions": [
+            "intergroup-meetings:read"
+        ],
+        "query": {
+            "page": 1,
+            "per_page": 500
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": [
+                {
+                    "id": 501,
+                    "title": "May Intergroup",
+                    "date": "2026-05-06",
+                    "group_attendee_ids": [
+                        101,
+                        102
+                    ],
+                    "group_attendees": [
+                        {
+                            "id": 101,
+                            "name": "Riverside Thursday"
+                        },
+                        {
+                            "id": 102,
+                            "name": "Harbour Newcomers"
+                        }
+                    ],
+                    "officers_attending_ids": [
+                        301,
+                        302
+                    ],
+                    "officers_attending": [
+                        {
+                            "id": 301,
+                            "officer_id": 301,
+                            "officer_name": "Alex T",
+                            "position_name": "Treasurer of the Intergroup"
+                        },
+                        {
+                            "id": 302
+                        }
+                    ],
+                    "attending_groups": [
+                        101,
+                        102
+                    ],
+                    "attending_officers": [
+                        301,
+                        302
+                    ],
+                    "updated": "2026-05-06T20:00:00.000Z"
+                },
+                {
+                    "id": 502,
+                    "title": "July Intergroup",
+                    "date": "2026-07-01",
+                    "group_attendee_ids": [],
+                    "group_attendees": [],
+                    "officers_attending_ids": [],
+                    "officers_attending": [],
+                    "attending_groups": [],
+                    "attending_officers": [],
+                    "updated": "2026-07-01T20:00:00.000Z"
+                }
+            ],
+            "meta": {
+                "total": 2,
+                "page": 1,
+                "per_page": 500,
+                "total_pages": 1
+            }
+        }
+    }
+}

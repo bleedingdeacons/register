@@ -1,0 +1,81 @@
+{
+    "request": {
+        "method": "GET",
+        "path": "/integrity/v1/members",
+        "permissions": [
+            "members:read"
+        ],
+        "query": {
+            "page": 1,
+            "per_page": 500
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": [
+                {
+                    "id": 401,
+                    "anonymous_name": "Alex T",
+                    "personal_email": "a___@e______.org",
+                    "mobile_number": "***** **0123",
+                    "landline_number": "**** *** 0123",
+                    "preferred_contact": "Landline",
+                    "show_anonymous_name": true,
+                    "show_member_profile": true,
+                    "anonymous_profile": "Happy to help newcomers.",
+                    "home_group_id": 101,
+                    "home_group_name": "Riverside Thursday",
+                    "is_gsr": true,
+                    "meeting_po": "Riverside Thursday Big Book",
+                    "intergroup_position_id": 301,
+                    "intergroup_position_name": "Treasurer of the Intergroup",
+                    "intergroup_position_rotation": "2028-04-01",
+                    "gdpr_compliance": {
+                        "accepted": true,
+                        "accepted_at": "2026-05-06T18:30:00.000Z",
+                        "version": "2.1",
+                        "method": "register-app",
+                        "statement": "We keep your name and number."
+                    },
+                    "link": "https://example.test/?p=401",
+                    "updated": "2026-05-06T18:30:05.000Z"
+                },
+                {
+                    "id": 402,
+                    "anonymous_name": "Sam W",
+                    "personal_email": "",
+                    "mobile_number": "",
+                    "landline_number": "",
+                    "preferred_contact": "Mobile",
+                    "show_anonymous_name": false,
+                    "show_member_profile": false,
+                    "anonymous_profile": "",
+                    "home_group_id": null,
+                    "home_group_name": "",
+                    "is_gsr": false,
+                    "meeting_po": "",
+                    "intergroup_position_id": null,
+                    "intergroup_position_name": "",
+                    "intergroup_position_rotation": "",
+                    "gdpr_compliance": {
+                        "accepted": false,
+                        "accepted_at": "",
+                        "version": "",
+                        "method": "",
+                        "statement": ""
+                    },
+                    "link": "https://example.test/?p=402",
+                    "updated": "2026-01-02T03:04:05.000Z"
+                }
+            ],
+            "meta": {
+                "total": 2,
+                "page": 1,
+                "per_page": 500,
+                "total_pages": 1
+            }
+        }
+    }
+}

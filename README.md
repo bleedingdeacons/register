@@ -90,6 +90,19 @@ are what runs. It also lists the behaviour found while writing them that
 is pinned rather than fixed. The sharpest: a wrong SMTP password never
 trips the email circuit breaker.
 
+**What Integrity really sends** is in
+`TheBleedingDeacons.Unity.Intergroup.Tests/Fixtures`, one JSON file per
+request with its whole answer. The files are copied from
+`tests/fixtures/contract` in the
+[plugin](https://github.com/bleedingdeacons/integrity), whose own tests compare
+them with its controllers. `ContractTests` syncs from them, and
+`ReconciliationContractTests` in Register.Tests sends a meeting back to them.
+The specs cannot do this: their FakeUnity writes its answers from the client's
+own models, so it agrees with the client whatever the plugin does. Do not edit
+the files here. Change them in the plugin and copy the folder over; one test
+compares the two copies, when the plugin is checked out at `../integrity`. It
+is skipped in CI.
+
 **Scenarios tagged `@manual @ignore` are on-device acceptance criteria**
 and Reqnroll skips them: the Yes button greying out, Freedom's sign-in
 through its callback, Reset Device deleting both logs. No test host can

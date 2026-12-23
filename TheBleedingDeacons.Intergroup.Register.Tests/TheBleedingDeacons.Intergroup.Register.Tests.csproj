@@ -52,4 +52,10 @@
     <ProjectReference Include="..\TheBleedingDeacons.Intergroup.Register.Core\TheBleedingDeacons.Intergroup.Register.Core.csproj" />
   </ItemGroup>
 
+  <!-- Integrity's fixtures, kept once, in Unity.Intergroup.Tests. -->
+  <ItemGroup>
+    <Compile Include="..\TheBleedingDeacons.Unity.Intergroup.Tests\ContractFixture.cs" Link="Support\ContractFixture.cs" />
+    <None Include="..\TheBleedingDeacons.Unity.Intergroup.Tests\Fixtures\*.json" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

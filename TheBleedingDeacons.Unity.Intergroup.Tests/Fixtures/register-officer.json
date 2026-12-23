@@ -1,0 +1,27 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/intergroup-meetings/502/register-officer",
+        "permissions": [
+            "intergroup-meetings:write"
+        ],
+        "body": {
+            "officer_id": 401,
+            "position_name": "Treasurer",
+            "officer_name": "Alex T"
+        }
+    },
+    "response": {
+        "status": 201,
+        "body": {
+            "success": true,
+            "data": {
+                "intergroup_meeting_id": 502,
+                "officer_id": 401,
+                "officer_name": "Alex T",
+                "position_name": "Treasurer of the Intergroup",
+                "registered": true
+            }
+        }
+    }
+}

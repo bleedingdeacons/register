@@ -1,0 +1,23 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/intergroup-meetings/501/unregister-officer",
+        "permissions": [
+            "intergroup-meetings:write"
+        ],
+        "body": {
+            "officer_id": 401
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": {
+                "intergroup_meeting_id": 501,
+                "officer_id": 401,
+                "registered": false
+            }
+        }
+    }
+}

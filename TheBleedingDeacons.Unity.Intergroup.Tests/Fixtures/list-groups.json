@@ -1,0 +1,157 @@
+{
+    "request": {
+        "method": "GET",
+        "path": "/integrity/v1/groups",
+        "permissions": [
+            "groups:read",
+            "meetings:read"
+        ],
+        "query": {
+            "page": 1,
+            "per_page": 500,
+            "expand": "meetings"
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": [
+                {
+                    "id": 101,
+                    "title": "Riverside Thursday",
+                    "email": "riverside@example.org",
+                    "phone": "0117 496 0456",
+                    "website": "https://riverside.example.org/",
+                    "link": "https://example.org/groups/riverside-thursday/",
+                    "notes": "Meets all year.",
+                    "group_email": "riverside@example.org",
+                    "district_id": 7,
+                    "last_contact": "2026-04-01",
+                    "meetings": [
+                        {
+                            "id": 201,
+                            "name": "Riverside Thursday Big Book",
+                            "slug": "riverside-thursday-big-book",
+                            "location": {
+                                "id": 251,
+                                "name": "Example Hall",
+                                "address": "1 Example Street",
+                                "city": "Bristol",
+                                "state": "England",
+                                "postal_code": "BS1 0AA",
+                                "country": "UK",
+                                "region": "Central",
+                                "notes": "Ring the side bell.",
+                                "link": "https://example.org/locations/example-hall/",
+                                "latitude": 51.4545,
+                                "longitude": -2.5879,
+                                "timezone": "Europe/London",
+                                "formatted_address": "1 Example Street, Bristol, England, BS1 0AA, UK",
+                                "updated": "2026-02-03T09:00:00.000Z"
+                            },
+                            "url": "https://example.org/meetings/riverside-thursday-big-book/",
+                            "day": 4,
+                            "day_of_week": "Thursday",
+                            "time": "19:30",
+                            "end_time": "20:45",
+                            "types": [
+                                "Open",
+                                "Big Book"
+                            ],
+                            "state": "publish",
+                            "is_online": false,
+                            "online_link": "",
+                            "online_notes": "",
+                            "contacts": [
+                                {
+                                    "name": "Jo R",
+                                    "email": "j__@e______.org",
+                                    "phone": "***** **0456",
+                                    "updated": "2026-03-04T10:00:00.000Z"
+                                }
+                            ],
+                            "meta": {
+                                "day": [
+                                    "4"
+                                ],
+                                "types": [
+                                    [
+                                        "O",
+                                        "B"
+                                    ]
+                                ]
+                            },
+                            "updated": "2026-03-04T10:00:00.000Z"
+                        },
+                        {
+                            "id": 202,
+                            "name": "Riverside Sunday Online",
+                            "slug": "riverside-sunday-online",
+                            "location": null,
+                            "url": "https://example.org/meetings/riverside-sunday-online/",
+                            "day": 0,
+                            "day_of_week": "Sunday",
+                            "time": "10:00",
+                            "end_time": "",
+                            "types": [],
+                            "state": "publish",
+                            "is_online": true,
+                            "online_link": "https://meet.example.org/riverside",
+                            "online_notes": "Passcode on the group page.",
+                            "contacts": [],
+                            "meta": {
+                                "day": [
+                                    "0"
+                                ]
+                            },
+                            "updated": "2026-03-05T11:00:00.000Z"
+                        }
+                    ],
+                    "contacts": [
+                        {
+                            "name": "Jo R",
+                            "email": "j__@e______.org",
+                            "phone": "***** **0456",
+                            "updated": "2026-03-04T10:00:00.000Z"
+                        }
+                    ],
+                    "contribution_options": {
+                        "venmo": "@example-riverside",
+                        "paypal": "example-riverside",
+                        "square": "$exampleriverside",
+                        "has_options": true
+                    },
+                    "updated": "2026-04-01T12:00:00.000Z"
+                },
+                {
+                    "id": 102,
+                    "title": "Harbour Newcomers",
+                    "email": "",
+                    "phone": "",
+                    "website": "",
+                    "link": "",
+                    "notes": "",
+                    "group_email": "",
+                    "district_id": null,
+                    "last_contact": null,
+                    "meetings": [],
+                    "contacts": [],
+                    "contribution_options": {
+                        "venmo": "",
+                        "paypal": "",
+                        "square": "",
+                        "has_options": false
+                    },
+                    "updated": "2026-01-02T03:04:05.000Z"
+                }
+            ],
+            "meta": {
+                "total": 2,
+                "page": 1,
+                "per_page": 500,
+                "total_pages": 1
+            }
+        }
+    }
+}
