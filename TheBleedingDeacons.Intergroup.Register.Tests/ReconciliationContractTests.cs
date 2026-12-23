@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -220,26 +219,12 @@ public sealed class ReconciliationContractTests : IDisposable
 				// landline or preferred contact.
 				foreach (var (field, value) in JsonNode.Parse(await request.Content.ReadAsStringAsync(cancellationToken))!.AsObject())
 				{
-					var taken = field == "accepted_at" ? AsSentToday(fixture.RequestBody![field]!) : fixture.RequestBody![field];
-					if (!fixture.RequestBody.ContainsKey(field) || !JsonNode.DeepEquals(value, taken))
+					if (!fixture.RequestBody!.ContainsKey(field) || !JsonNode.DeepEquals(value, fixture.RequestBody[field]))
 						Problems.Add($"{name}: sent {field} = {value?.ToJsonString()}, the fixture has {fixture.RequestBody[field]?.ToJsonString() ?? "no such field"}.");
 				}
 			}
 
 			return Json(fixture.Status, fixture.ResponseBody);
-		}
-
-		/// <summary>
-		/// The time of consent as a tablet sends it, which in a British summer
-		/// is an hour early. SQLite gives a UTC time back without saying it is
-		/// UTC, and the reconcile then converts it as if it were local.
-		/// Recorded as it is, not as it should be: when that is fixed, this
-		/// goes, and the fixture's own value is the one to expect.
-		/// </summary>
-		private static JsonNode AsSentToday(JsonNode acceptedAt)
-		{
-			var utc = DateTime.Parse((string)acceptedAt!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-			return DateTime.SpecifyKind(utc, DateTimeKind.Unspecified).ToUniversalTime().ToString("o", CultureInfo.InvariantCulture);
 		}
 
 		private static HttpResponseMessage Json(HttpStatusCode status, string body) =>
