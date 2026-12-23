@@ -70,7 +70,7 @@ public class ReconciliationService
 	private readonly SnapshotService _snapshotService;
 	private readonly UnitySyncService _syncService;
 	private readonly IConfigurationService _configService;
-	private readonly Func<Task<UnityRestSharp>> _clientFactory;
+	private readonly Func<Task<IUnityWriter>> _writerFactory;
 	private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
 	private readonly RegistrationEventLog _eventLog;
 	private readonly ComplianceEventLog _complianceLog;
@@ -80,7 +80,7 @@ public class ReconciliationService
 		SnapshotService snapshotService,
 		UnitySyncService syncService,
 		IConfigurationService configService,
-		Func<Task<UnityRestSharp>> clientFactory,
+		Func<Task<IUnityWriter>> writerFactory,
 		IDbContextFactory<UnityDbContext> dbContextFactory,
 		RegistrationEventLog eventLog,
 		ComplianceEventLog complianceLog,
@@ -89,7 +89,7 @@ public class ReconciliationService
 		_snapshotService = snapshotService;
 		_syncService = syncService;
 		_configService = configService;
-		_clientFactory = clientFactory;
+		_writerFactory = writerFactory;
 		_dbContextFactory = dbContextFactory;
 		_eventLog = eventLog;
 		_complianceLog = complianceLog;
@@ -228,7 +228,9 @@ public class ReconciliationService
 			return new ReconcileResult(0, 0, 0, 0, 0, 0, 0, 0, 0);
 		}
 
-		using var client = await _clientFactory();
+		// Asked for once, so that members, consent and attendance all go to the
+		// same site even if the settings change while this runs.
+		var unity = await _writerFactory();
 
 		int createdMembers = 0, modifiedMembers = 0;
 		int registeredGroups = 0, unregisteredGroups = 0;
@@ -335,7 +337,7 @@ public class ReconciliationService
 					IntergroupPositionRotation = member.IntergroupPositionRotation,
 				};
 
-				var response = await client.CreateMemberAsync(request, ct);
+				var response = await unity.CreateMemberAsync(request, ct);
 				if (response.Success && response.Data != null)
 				{
 					tempIdToRealId[member.Id] = response.Data.Id;
@@ -444,7 +446,7 @@ public class ReconciliationService
 						? member.IntergroupPositionRotation ?? string.Empty : null,
 				};
 
-				var response = await client.UpdateMemberAsync(member.Id, request, ct);
+				var response = await unity.UpdateMemberAsync(member.Id, request, ct);
 				if (response.Success)
 				{
 					modifiedMembers++;
@@ -605,7 +607,7 @@ public class ReconciliationService
 					PolicyId = member.GdprAcceptancePolicyId,
 				};
 
-				var response = await client.RecordComplianceAsync(member.Id, request, ct);
+				var response = await unity.RecordComplianceAsync(member.Id, request, ct);
 				if (response.Success)
 				{
 					recordedCompliance++;
@@ -647,7 +649,7 @@ public class ReconciliationService
 					PolicyId = member.GdprAcceptancePolicyId,
 				};
 
-				var response = await client.RecordComplianceAsync(realId, request, ct);
+				var response = await unity.RecordComplianceAsync(realId, request, ct);
 				if (response.Success)
 				{
 					recordedCompliance++;
@@ -765,7 +767,7 @@ public class ReconciliationService
 							memberId, gsrName, group.GsrProxy, group.GsrProxyName ?? string.Empty,
 							gsrFound, gsrTempId, memberIdResolvedFromTempId);
 
-						var response = await client.RegisterGroupAsync(
+						var response = await unity.RegisterGroupAsync(
 							meetingId, group.Id, memberId, gsrName,
 							gsrProxy: group.GsrProxy, gsrProxyName: group.GsrProxyName, ct);
 
@@ -801,7 +803,7 @@ public class ReconciliationService
 					}
 					else
 					{
-						var response = await client.UnregisterGroupAsync(meetingId, group.Id, ct);
+						var response = await unity.UnregisterGroupAsync(meetingId, group.Id, ct);
 						if (response.Success)
 						{
 							unregisteredGroups++;
@@ -875,7 +877,7 @@ public class ReconciliationService
 						var officerName = holder.AnonymousName;
 						var positionName = position.ShortDescription ?? position.LongName ?? string.Empty;
 
-						var response = await client.RegisterOfficerAsync(
+						var response = await unity.RegisterOfficerAsync(
 							meetingId, officerId, positionName, officerName, ct);
 
 						if (response.Success)
@@ -908,7 +910,7 @@ public class ReconciliationService
 
 						var officerId = tempIdToRealId.TryGetValue(holder.Id, out var realId) ? realId : holder.Id;
 
-						var response = await client.UnregisterOfficerAsync(meetingId, officerId, ct);
+						var response = await unity.UnregisterOfficerAsync(meetingId, officerId, ct);
 						if (response.Success)
 						{
 							unregisteredPositions++;
@@ -1336,7 +1338,7 @@ public class ReconciliationService
 	/// single string for inclusion in a failure log line. Surfaces the HTTP
 	/// status, error code, error message, and rate-limit headers — everything
 	/// the client returned. Pair this with the Warning-level dump that
-	/// <see cref="UnityRestSharp"/> writes for 400/401/403 (which includes
+	/// the client writes for 400/401/403 (which includes
 	/// request/response headers and bodies) to get full forensic detail.
 	/// </summary>
 	private static string FormatApiFailure<T>(ApiResponse<T> response) where T : class

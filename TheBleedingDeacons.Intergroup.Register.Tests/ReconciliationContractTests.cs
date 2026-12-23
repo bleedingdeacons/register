@@ -27,6 +27,7 @@ public sealed class ReconciliationContractTests : IDisposable
 	private readonly TempDirectory _directory = new();
 	private readonly FakeConfigurationService _settings = new();
 	private readonly FixtureSite _site = new();
+	private int _writersAskedFor;
 
 	public void Dispose()
 	{
@@ -71,6 +72,10 @@ public sealed class ReconciliationContractTests : IDisposable
 
 		Assert.Equal((1, 1, 1, 1), (result.CreatedMembers, result.RecordedCompliance, result.RegisteredGroups, result.RegisteredPositions));
 		Assert.Equal((0, 0), (result.ApiErrors, result.ApiWarnings));
+
+		// Members, consent and attendance went through one writer. With one
+		// each, a change of settings part-way could split them between sites.
+		Assert.Equal(1, _writersAskedFor);
 
 		// The new member has taken the id Integrity gave them.
 		using var db = _db.CreateDbContext();
@@ -165,7 +170,7 @@ public sealed class ReconciliationContractTests : IDisposable
 		await using var compliance = new ComplianceEventLog(_directory.File(ComplianceEventLog.FileName));
 		var guard = new UnitySiteGuard(_settings, new SiteStore(), registrations, compliance);
 		var result = await new ReconciliationService(
-			new SnapshotService(_db), Sync(), _settings, ClientAsync, _db, registrations, compliance, guard).ReconcileAsync();
+			new SnapshotService(_db), Sync(), _settings, WriterAsync, _db, registrations, compliance, guard).ReconcileAsync();
 
 		Assert.True(_site.Problems.Count == 0, string.Join(Environment.NewLine, _site.Problems));
 		Assert.Equal(expected.Order(StringComparer.Ordinal), _site.Answered.Order(StringComparer.Ordinal));
@@ -179,7 +184,13 @@ public sealed class ReconciliationContractTests : IDisposable
 		db.SaveChanges();
 	}
 
-	private UnitySyncService Sync() => new(_db, ClientAsync, NullLogger<UnitySyncService>.Instance);
+	private UnitySyncService Sync() => new(_db, async () => await ClientAsync(), NullLogger<UnitySyncService>.Instance);
+
+	private async Task<IUnityWriter> WriterAsync()
+	{
+		_writersAskedFor++;
+		return await ClientAsync();
+	}
 
 	private Task<UnityRestSharp> ClientAsync() =>
 		Task.FromResult(new UnityRestSharp("https://unity.test", "int_key", new HttpClient(_site, disposeHandler: false)));

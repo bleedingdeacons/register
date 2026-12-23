@@ -19,16 +19,16 @@ namespace TheBleedingDeacons.Unity.Intergroup.Services;
 public class UnitySyncService
 {
 	private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
-	private readonly Func<Task<UnityRestSharp>> _clientFactory;
+	private readonly Func<Task<IUnityReader>> _readerFactory;
 	private readonly ILogger<UnitySyncService> _logger;
 
 	public UnitySyncService(
 		IDbContextFactory<UnityDbContext> dbContextFactory,
-		Func<Task<UnityRestSharp>> clientFactory,
+		Func<Task<IUnityReader>> readerFactory,
 		ILogger<UnitySyncService> logger)
 	{
 		_dbContextFactory = dbContextFactory;
-		_clientFactory = clientFactory;
+		_readerFactory = readerFactory;
 		_logger = logger;
 	}
 
@@ -50,8 +50,8 @@ public class UnitySyncService
 		CancellationToken ct = default,
 		IProgress<SyncProgress>? progress = null)
 	{
-		// Create a fresh client each sync so we always use the latest credentials.
-		using var client = await _clientFactory();
+		// Ask for a fresh reader each sync so we always use the latest credentials.
+		var unity = await _readerFactory();
 
 		// ── Fetch from Unity API (paginated) ─────────────────────────
 		// Each FetchAllPagesAsync call reports its own per-page progress;
@@ -60,19 +60,19 @@ public class UnitySyncService
 		// know anything about the entity name.
 
 		var allGroups = await FetchAllPagesAsync(
-			(page, token) => client.GetGroupsAsync(page: page, perPage: PageSize, expandMeetings: true, cancellationToken: token),
+			(page, token) => unity.GetGroupsAsync(page: page, perPage: PageSize, expandMeetings: true, cancellationToken: token),
 			"groups", ct, progress);
 
 		var allPositions = await FetchAllPagesAsync(
-			(page, token) => client.GetPositionsAsync(page: page, perPage: PageSize, cancellationToken: token),
+			(page, token) => unity.GetPositionsAsync(page: page, perPage: PageSize, cancellationToken: token),
 			"positions", ct, progress);
 
 		var allMembers = await FetchAllPagesAsync(
-			(page, token) => client.GetMembersAsync(page: page, perPage: PageSize, cancellationToken: token),
+			(page, token) => unity.GetMembersAsync(page: page, perPage: PageSize, cancellationToken: token),
 			"members", ct, progress);
 
 		var allIntergroupMeetings = await FetchAllPagesAsync(
-			(page, token) => client.GetIntergroupMeetingsAsync(page: page, perPage: PageSize, cancellationToken: token),
+			(page, token) => unity.GetIntergroupMeetingsAsync(page: page, perPage: PageSize, cancellationToken: token),
 			"intergroup meetings", ct, progress);
 
 		// ── Map to EF entities ────────────────────────────────────────
@@ -359,9 +359,10 @@ public class UnitySyncService
 			OfficerAttendeeIds = m.OfficersAttendingIds.Count > 0
 				? string.Join(",", m.OfficersAttendingIds)
 				: null,
-			OfficerAttendeeNames = m.OfficersAttending.Count > 0
-				? string.Join(", ", m.OfficersAttending.Select(a => a.Name))
-				: null,
+			// Unity names an officer only when it holds their attendance record.
+			OfficerAttendeeNames = NullIfEmpty(string.Join(
+				", ",
+				m.OfficersAttending.Select(o => o.OfficerName).Where(name => !string.IsNullOrWhiteSpace(name)))),
 		}).ToList();
 
 	private static string? NullIfEmpty(string? value) =>

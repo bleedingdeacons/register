@@ -66,10 +66,10 @@ public sealed class UnitySyncServiceTests : IDisposable
 
 	private UnitySyncService MakeService(Func<Uri, (HttpStatusCode, string)> responder)
 	{
-		Task<UnityRestSharp> ClientFactory() =>
-			Task.FromResult(new UnityRestSharp("https://unity.test", "int_key", new HttpClient(new StubHttpMessageHandler(responder))));
+		Task<IUnityReader> Reader() =>
+			Task.FromResult<IUnityReader>(new UnityRestSharp("https://unity.test", "int_key", new HttpClient(new StubHttpMessageHandler(responder))));
 
-		return new UnitySyncService(_factory, ClientFactory, NullLogger<UnitySyncService>.Instance);
+		return new UnitySyncService(_factory, Reader, NullLogger<UnitySyncService>.Instance);
 	}
 
 	private static (HttpStatusCode, string) DefaultResponder(Uri uri)

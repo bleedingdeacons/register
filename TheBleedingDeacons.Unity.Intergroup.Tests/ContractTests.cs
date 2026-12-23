@@ -105,6 +105,7 @@ public sealed class ContractTests : IDisposable
 		Assert.Equal("101,102", held.GroupAttendeeIds);
 		Assert.Equal("Riverside Thursday, Harbour Newcomers", held.GroupAttendeeNames);
 		Assert.Equal("301,302", held.OfficerAttendeeIds);
+		Assert.Equal("Alex T", held.OfficerAttendeeNames); // Integrity names only the one it has a record for.
 	}
 
 	/// <summary>
@@ -118,9 +119,6 @@ public sealed class ContractTests : IDisposable
 
 		await using var db = new UnityDbContext(_options);
 		Assert.All(await db.Members.ToListAsync(), m => Assert.Equal((null, null), (m.PrivateName, m.Email)));
-
-		// It sends officer_name; the client reads name. Two officers, no names.
-		Assert.Equal(", ", (await db.IntergroupMeetings.SingleAsync(m => m.Id == 501)).OfficerAttendeeNames);
 	}
 
 	/// <summary>
@@ -158,10 +156,10 @@ public sealed class ContractTests : IDisposable
 			return (HttpStatusCode.NotFound, """{"success":false,"error":{"code":"no_fixture","message":"no fixture"}}""");
 		}
 
-		Task<UnityRestSharp> Client() =>
-			Task.FromResult(new UnityRestSharp("https://unity.test", "int_key", new HttpClient(new StubHttpMessageHandler(Respond))));
+		Task<IUnityReader> Reader() =>
+			Task.FromResult<IUnityReader>(new UnityRestSharp("https://unity.test", "int_key", new HttpClient(new StubHttpMessageHandler(Respond))));
 
-		return new UnitySyncService(new Factory(_options), Client, NullLogger<UnitySyncService>.Instance).SyncAsync();
+		return new UnitySyncService(new Factory(_options), Reader, NullLogger<UnitySyncService>.Instance).SyncAsync();
 	}
 
 	private static bool SameQuery(string a, string b) =>

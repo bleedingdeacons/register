@@ -175,7 +175,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<HttpClient>(_ => CreateHttpClient());
 
 		// Unity REST client factory — always reads the latest credentials from config + SecureStorage.
-		// Used by UnitySyncService so each sync call gets a fresh client.
+		// Each sync and each upload asks for one, through the interface it needs, just below.
 		builder.Services.AddSingleton<Func<Task<UnityRestSharp>>>(sp =>
 		{
 			var configService = sp.GetRequiredService<IConfigurationService>();
@@ -192,6 +192,16 @@ public static class MauiProgram
 					string.IsNullOrEmpty(config.ApiKey) ? "(not set)" : "***");
 				return new UnityRestSharp(config.BaseUrl, config.ApiKey, platformClient, logger: logger);
 			};
+		});
+		builder.Services.AddSingleton<Func<Task<IUnityReader>>>(sp =>
+		{
+			var client = sp.GetRequiredService<Func<Task<UnityRestSharp>>>();
+			return async () => await client();
+		});
+		builder.Services.AddSingleton<Func<Task<IUnityWriter>>>(sp =>
+		{
+			var client = sp.GetRequiredService<Func<Task<UnityRestSharp>>>();
+			return async () => await client();
 		});
 
 		// Scrutiny REST client — read-only access to the privacy-policy
