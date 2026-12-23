@@ -1,13 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Collections.ObjectModel;
 using TheBleedingDeacons.Intergroup.Register.Services;
 using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Support;
 using TheBleedingDeacons.Intergroup.Register.Views;
-using TheBleedingDeacons.Unity.Intergroup.Data;
 using TheBleedingDeacons.Unity.Intergroup.Entities;
 using TheBleedingDeacons.Unity.Intergroup.Repositories.Interfaces;
 using TheBleedingDeacons.Unity.Intergroup.Services;
@@ -37,7 +35,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		private readonly DataService _dataService;
 		private readonly IIntergroupMeetingRepository _intergroupMeetingRepository;
 		private readonly IConfigurationService _configService;
-		private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
+		private readonly LocalRecords _localRecords;
 
 		// ── Meeting phase ────────────────────────────────────────────
 		public enum MeetingPhase
@@ -224,12 +222,12 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			DataService dataService,
 			IIntergroupMeetingRepository intergroupMeetingRepository,
 			IConfigurationService configService,
-			IDbContextFactory<UnityDbContext> dbContextFactory)
+			LocalRecords localRecords)
 		{
 			_dataService = dataService;
 			_intergroupMeetingRepository = intergroupMeetingRepository;
 			_configService = configService;
-			_dbContextFactory = dbContextFactory;
+			_localRecords = localRecords;
 
 			// Live connectivity tracking — the static Connectivity event
 			// holds a reference to the handler, so it MUST be unsubscribed
@@ -716,8 +714,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			{
 				ShowStatus("Purging database...", false);
 
-				using var dbContext = _dbContextFactory.CreateDbContext();
-				await dbContext.PurgeDatabaseAsync(Token);
+				await _localRecords.PurgeAsync(Token);
 
 				Phase = MeetingPhase.NotStarted;
 				FinishSummary = string.Empty;
@@ -800,15 +797,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		{
 			try
 			{
-				using var dbContext = _dbContextFactory.CreateDbContext();
-
-				await dbContext.Groups
-					.Where(g => g.Registered)
-					.ExecuteUpdateAsync(s => s.SetProperty(g => g.Registered, false), Token);
-
-				await dbContext.Positions
-					.Where(p => p.Registered)
-					.ExecuteUpdateAsync(s => s.SetProperty(p => p.Registered, false), Token);
+				await _localRecords.ClearRegisteredAsync(Token);
 
 				Logger.Information("Reset all Registered flags for new meeting session");
 			}

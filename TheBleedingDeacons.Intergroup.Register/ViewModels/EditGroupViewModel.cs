@@ -1,12 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Collections.ObjectModel;
 using TheBleedingDeacons.Intergroup.Register.Services;
 using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Support;
-using TheBleedingDeacons.Unity.Intergroup.Data;
 using Group = TheBleedingDeacons.Unity.Intergroup.Entities.Group;
 using Member = TheBleedingDeacons.Unity.Intergroup.Entities.Member;
 
@@ -17,7 +15,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels;
 /// Member-centric: displays a list of ALL GSRs for the group, allows
 /// editing each one and adding new members.
 ///
-/// Writes go to the local <see cref="UnityDbContext"/> only. The
+/// Writes go to the local database only, through <see cref="MemberEditor"/>. The
 /// <see cref="ReconciliationService"/> detects changes via snapshot
 /// diffing and pushes them to the Unity API at reconciliation time.
 ///
@@ -31,7 +29,7 @@ public partial class EditGroupViewModel : BaseViewModel
 {
 	private static readonly ILogger Logger = AppLogger.ForContext<EditGroupViewModel>();
 
-	private readonly IDbContextFactory<UnityDbContext> _contextFactory;
+	private readonly MemberEditor _memberEditor;
 	private readonly IPopupNotification _popupService;
 	private readonly IPhoneNumberService _phoneService;
 	private readonly IConfigurationService _configService;
@@ -167,13 +165,13 @@ public partial class EditGroupViewModel : BaseViewModel
 	private bool hasEmailError;
 
 	public EditGroupViewModel(
-		IDbContextFactory<UnityDbContext> contextFactory,
+		MemberEditor memberEditor,
 		IPopupNotification popupService,
 		IPhoneNumberService phoneService,
 		IConfigurationService configService,
 		IAttendanceRegistration<Group> groupAttendance)
 	{
-		_contextFactory = contextFactory;
+		_memberEditor = memberEditor;
 		_popupService = popupService;
 		_phoneService = phoneService;
 		_configService = configService;
@@ -389,27 +387,11 @@ public partial class EditGroupViewModel : BaseViewModel
 
 			IsLoading = true;
 
-			using var context = _contextFactory.CreateDbContext();
+			var details = new MemberDetails(EditName, EditPhone, EditEmail);
 
 			if (IsCreatingNew)
 			{
-				// Create a brand-new GSR member for this group.
-				// Assign a negative temporary ID so that:
-				//  1. It cannot collide with Unity's positive WordPress post IDs.
-				//  2. Multiple Register apps running simultaneously get different IDs.
-				//  3. Any code can check member.IsTemporary (Id < 0) to know a
-				//     CreateMember API call is required.
-				var newMember = new Member
-				{
-					Id = TemporaryIdGenerator.Next(),
-					HomeGroupId = _group.Id,
-					AnonymousName = EditName?.Trim() ?? string.Empty,
-					MobileNumber = EditPhone?.Trim(),
-					PersonalEmail = EditEmail?.Trim(),
-					IsGsr = true,
-				};
-				context.Members.Add(newMember);
-				await context.SaveChangesAsync(Token);
+				var newMember = await _memberEditor.AddGsrAsync(_group.Id, details, Token);
 
 				// Add to the group's in-memory collection and our observable list.
 				// New members are inserted before any pending-removal cards so the
@@ -422,20 +404,13 @@ public partial class EditGroupViewModel : BaseViewModel
 			}
 			else if (SelectedMember != null && SelectedMember.Id != 0)
 			{
-				// Update an existing tracked member
-				var tracked = await context.Members.FindAsync(new object[] { SelectedMember.Id }, Token);
-				if (tracked != null)
+				var saved = await _memberEditor.UpdateAsync(SelectedMember.Id, details, ct: Token);
+				if (saved != null)
 				{
-					tracked.AnonymousName = EditName?.Trim() ?? string.Empty;
-					tracked.MobileNumber = EditPhone?.Trim();
-					tracked.PersonalEmail = EditEmail?.Trim();
-
-					await context.SaveChangesAsync(Token);
-
 					// Reflect changes in the in-memory object
-					SelectedMember.AnonymousName = tracked.AnonymousName;
-					SelectedMember.MobileNumber = tracked.MobileNumber;
-					SelectedMember.PersonalEmail = tracked.PersonalEmail;
+					SelectedMember.AnonymousName = saved.AnonymousName;
+					SelectedMember.MobileNumber = saved.MobileNumber;
+					SelectedMember.PersonalEmail = saved.PersonalEmail;
 
 					// Member doesn't implement INotifyPropertyChanged, so the
 					// CollectionView won't pick up the property changes above.
@@ -446,9 +421,6 @@ public partial class EditGroupViewModel : BaseViewModel
 					{
 						DisplayedMembers[index] = MemberCardItem.Active(SelectedMember);
 					}
-
-					Logger.Information("Updated member {MemberName} (ID={MemberId})",
-						tracked.AnonymousName, tracked.Id);
 				}
 			}
 
@@ -593,39 +565,14 @@ public partial class EditGroupViewModel : BaseViewModel
 		{
 			await ShowFeedback();
 
-			using var context = _contextFactory.CreateDbContext();
-
-			// Snapshot the pending list before any DB work — committing iterates
-			// it once, and we'll remove the wrappers from DisplayedMembers after
-			// SaveChanges succeeds. Materialising avoids re-evaluating the
-			// derived enumerable while we mutate the source.
-			var pendingSnapshot = PendingRemovals.ToList();
-
-			// Commit all pending removals to the database
-			foreach (var member in pendingSnapshot)
+			// Materialised, because the wrappers are taken out of
+			// DisplayedMembers once this has succeeded.
+			var pending = PendingRemovals.ToList();
+			if (pending.Count > 0)
 			{
-				var tracked = await context.Members.FindAsync(new object[] { member.Id }, Token);
-				if (tracked != null)
-				{
-					if (member.IsTemporary)
-					{
-						context.Members.Remove(tracked);
-						_group?.Members.Remove(member);
-						Logger.Information("Deleted temporary member {MemberName} (ID={MemberId}) from local database",
-							member.AnonymousName, member.Id);
-					}
-					else
-					{
-						tracked.IsGsr = false;
-						Logger.Information("Set IsGsr=false for member {MemberName} (ID={MemberId}) for sync",
-							member.AnonymousName, member.Id);
-					}
-				}
-			}
-
-			if (pendingSnapshot.Count > 0)
-			{
-				await context.SaveChangesAsync(Token);
+				var deleted = await _memberEditor.RemoveGsrsAsync(pending.Select(m => m.Id), Token);
+				foreach (var member in pending.Where(m => deleted.Contains(m.Id)))
+					_group?.Members.Remove(member);
 			}
 
 			RemoveAllPendingFromDisplayed();
@@ -796,16 +743,7 @@ public partial class EditGroupViewModel : BaseViewModel
 	{
 		try
 		{
-			using var context = _contextFactory.CreateDbContext();
-			var rows = await context.Members
-				.AsNoTracking()
-				.Where(m => !string.IsNullOrWhiteSpace(m.AnonymousName))
-				.Select(m => new { m.Id, m.AnonymousName })
-				.ToListAsync();
-
-			_allMemberNamesSnapshot = rows
-				.Select(r => (r.Id, Name: r.AnonymousName))
-				.ToList();
+			_allMemberNamesSnapshot = await _memberEditor.GetNamesAsync();
 
 			Logger.Information("Loaded {Count} member names for uniqueness check",
 				_allMemberNamesSnapshot.Count);

@@ -229,6 +229,10 @@ public static class MauiProgram
 		builder.Services.AddScoped<SnapshotService>();
 		builder.Services.AddScoped<ReconciliationService>();
 
+		// The local records: the edit pages' changes, and clearing them.
+		builder.Services.AddScoped<MemberEditor>();
+		builder.Services.AddScoped<LocalRecords>();
+
 		// ── Mail Database ─────────────────────────────────────────────
 		var mailDbPath = Path.Combine(FileSystem.AppDataDirectory, MAIL_DATABASE_NAME);
 		builder.Services.AddDbContextFactory<MailDbContext>(options =>

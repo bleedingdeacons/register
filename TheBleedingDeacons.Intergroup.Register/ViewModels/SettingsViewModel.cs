@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -11,7 +10,6 @@ using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Support;
 using TheBleedingDeacons.Intergroup.Register.Views;
 using TheBleedingDeacons.Inventory;
-using TheBleedingDeacons.Unity.Intergroup.Data;
 
 namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 {
@@ -20,7 +18,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		private static readonly ILogger Logger = AppLogger.ForContext<SettingsViewModel>();
 
 		private readonly IConfigurationService _configService;
-		private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
+		private readonly LocalRecords _localRecords;
 		private readonly RegistrationEventLog _eventLog;
 		private readonly ComplianceEventLog _complianceLog;
 		private readonly UnitySiteGuard _siteGuard;
@@ -149,7 +147,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 
 		public SettingsViewModel(
 			IConfigurationService configService,
-			IDbContextFactory<UnityDbContext> dbContextFactory,
+			LocalRecords localRecords,
 			RegistrationEventLog eventLog,
 			ComplianceEventLog complianceLog,
 			UnitySiteGuard siteGuard,
@@ -158,7 +156,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			IPrivacyPolicyCache privacyPolicyCache)
 		{
 			_configService = configService;
-			_dbContextFactory = dbContextFactory;
+			_localRecords = localRecords;
 			_eventLog = eventLog;
 			_complianceLog = complianceLog;
 			_siteGuard = siteGuard;
@@ -650,8 +648,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 				IsPurging = true;
 				ShowPurgeStatus("Resetting device...", false);
 
-				using var dbContext = _dbContextFactory.CreateDbContext();
-				await dbContext.PurgeDatabaseAsync();
+				await _localRecords.PurgeAsync();
 
 				// Clear the active intergroup meeting selection. The
 				// meeting ID is stored in Preferences and refers to a
