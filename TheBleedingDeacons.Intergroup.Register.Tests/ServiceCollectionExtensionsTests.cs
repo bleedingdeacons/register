@@ -9,24 +9,32 @@ namespace TheBleedingDeacons.Intergroup.Register.Tests;
 public sealed class ServiceCollectionExtensionsTests
 {
 	/// <summary>
-	/// A part left out would only be noticed when the app opened the page that
-	/// asks for it, and a part that was another object would miss changes made
-	/// to the whole.
+	/// An interface left out would only be noticed when the app opened the page
+	/// that asks for it, and one that was another object would miss changes made
+	/// through the rest.
 	/// </summary>
 	[Fact]
-	public void EveryPartOfTheSettingsAndEmailIsTheWhole()
+	public void TheSettingsAndTheEmailServiceAreOneObjectEachWhicheverInterfaceIsAsked()
 	{
 		using var mail = Databases.Mail();
 		using var email = new EmailService(mail, () => false, "smtp.test", 587, "user", "password", true);
 		var settings = new FakeConfigurationService();
 
 		using var services = new ServiceCollection()
-			.AddSingleton<IConfigurationService>(settings)
-			.AddSingleton<IEmailService>(email)
-			.AddSettingsAndEmailParts()
+			.AddSettings(_ => settings)
+			.AddEmail(_ => email)
 			.BuildServiceProvider();
 
-		Assert.All(typeof(IConfigurationService).GetInterfaces(), part => Assert.Same(settings, services.GetService(part)));
-		Assert.All(typeof(IEmailService).GetInterfaces(), part => Assert.Same(email, services.GetService(part)));
+		// Found by name, so that a new one is missed here rather than on a tablet.
+		var kinds = typeof(ISettingsCache).Assembly.GetTypes()
+			.Where(type => type.IsInterface && type.Name.EndsWith("Settings", StringComparison.Ordinal))
+			.Append(typeof(ISettingsCache))
+			.ToList();
+
+		Assert.Equal(7, kinds.Count);
+		Assert.All(kinds, kind => Assert.Same(settings, services.GetService(kind)));
+		Assert.All(
+			typeof(EmailService).GetInterfaces().Where(kind => kind != typeof(IDisposable)),
+			kind => Assert.Same(email, services.GetService(kind)));
 	}
 }

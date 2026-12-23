@@ -100,13 +100,12 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 		{
 			try
 			{
-				var config = services.GetRequiredService<IConfigurationService>();
-				config.InvalidateCache();
+				services.GetRequiredService<ISettingsCache>().InvalidateCache();
 
-				services.GetRequiredService<ILogShipper>().Ship(config.GetBetterStackConfiguration());
+				services.GetRequiredService<ILogShipper>().Ship(services.GetRequiredService<ILogShippingSettings>().GetBetterStackConfiguration());
 
 				services.GetRequiredService<ISmtpConnection>()
-					.UpdateConfigurationAsync(config.GetSmtpConfiguration())
+					.UpdateConfigurationAsync(services.GetRequiredService<ISmtpSettings>().GetSmtpConfiguration())
 					.SafeFireAndForget("FreedomSmtpLoad");
 			}
 			catch (Exception ex)
@@ -131,8 +130,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 		{
 			try
 			{
-				var config = services.GetRequiredService<IConfigurationService>();
-				config.InvalidateCache();
+				services.GetRequiredService<ISettingsCache>().InvalidateCache();
 
 				// Which parts of the running tablet hold what changed is
 				// FreedomChangePlan's to say, key by key; this only acts on it.
@@ -141,14 +139,14 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 				if (plan.Has(FreedomEffects.Smtp))
 				{
 					services.GetRequiredService<ISmtpConnection>()
-						.UpdateConfigurationAsync(config.GetSmtpConfiguration())
+						.UpdateConfigurationAsync(services.GetRequiredService<ISmtpSettings>().GetSmtpConfiguration())
 						.SafeFireAndForget("FreedomSmtpUpdate");
 				}
 
 				if (plan.Has(FreedomEffects.LogShipping))
 				{
 					services.GetRequiredService<ILogShipper>()
-						.Ship(config.GetBetterStackConfiguration());
+						.Ship(services.GetRequiredService<ILogShippingSettings>().GetBetterStackConfiguration());
 				}
 
 				if (plan.Has(FreedomEffects.UnitySite))

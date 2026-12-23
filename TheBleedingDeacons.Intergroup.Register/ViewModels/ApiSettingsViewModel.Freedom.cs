@@ -56,7 +56,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 
 				if (result.Succeeded)
 				{
-					_configService.InvalidateCache();
+					_settingsCache.InvalidateCache();
 					await LoadConfigurationAsync();
 				}
 			}
@@ -76,7 +76,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			try
 			{
 				FreedomStatus = Describe(await FreedomStartup.SyncAsync(_freedom)) ?? FreedomStatus;
-				_configService.InvalidateCache();
+				_settingsCache.InvalidateCache();
 				await LoadConfigurationAsync();
 			}
 			finally
@@ -96,7 +96,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			{
 				await _freedom.SignOutAsync();
 				FreedomStatus = "Signed out. This tablet has no mail, Unity or logging settings until it signs in again.";
-				_configService.InvalidateCache();
+				_settingsCache.InvalidateCache();
 				await LoadConfigurationAsync();
 			}
 			finally

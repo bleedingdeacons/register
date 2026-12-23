@@ -47,7 +47,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Models
 		/// The recipient's email address — duplicated into the body so the
 		/// member can confirm at a glance which address the record is
 		/// associated with. Not used for routing; that's done by the
-		/// surrounding <see cref="Services.Interfaces.IEmailService"/> call.
+		/// surrounding <see cref="Services.Interfaces.IEmailSender"/> call.
 		/// </summary>
 		public string RecipientEmail { get; set; } = string.Empty;
 

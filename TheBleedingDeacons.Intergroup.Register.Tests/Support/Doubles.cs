@@ -168,7 +168,14 @@ public sealed class TempDirectory : IDisposable
 /// Configuration with every switch a field. The real one reads
 /// credentials from Freedom and switches from Preferences, and stays in the app.
 /// </summary>
-public sealed class FakeConfigurationService : IConfigurationService
+public sealed class FakeConfigurationService :
+	ISmtpSettings,
+	IUnitySettings,
+	ILogShippingSettings,
+	IAttendanceSettings,
+	IComplianceSettings,
+	ITabletSettings,
+	ISettingsCache
 {
 	public SmtpConfiguration Smtp { get; set; } = new();
 

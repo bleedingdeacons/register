@@ -12,7 +12,9 @@ public partial class EmailStatusViewModel : BaseViewModel
 {
 	private static readonly ILogger Logger = AppLogger.ForContext<EmailStatusViewModel>();
 
-	private readonly IEmailService _emailService;
+	private readonly IEmailSender _sender;
+	private readonly IEmailQueue _queue;
+	private readonly ISmtpConnection _connection;
 	private readonly ISmtpSettings _configService;
 
 	private readonly Timer _refreshTimer;
@@ -50,7 +52,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 	private EmailDisplayModel? _selectedEmail;
 
 	// ── Circuit breaker surface ──────────────────────────────────────
-	// Mirrors IEmailService.IsCircuitOpen/LastQueueError/CircuitOpenedAt so the
+	// Mirrors IEmailQueue.IsCircuitOpen/LastQueueError/CircuitOpenedAt so the
 	// Email Status page can bind directly. Updated both proactively (in the
 	// constructor so the UI reflects state on first render, even if the
 	// breaker tripped before this VM was created) and reactively via the
@@ -83,25 +85,31 @@ public partial class EmailStatusViewModel : BaseViewModel
 	[ObservableProperty]
 	private bool _isTestingConnection;
 
-	public EmailStatusViewModel(IEmailService emailService, ISmtpSettings configService)
+	public EmailStatusViewModel(
+		IEmailSender sender,
+		IEmailQueue queue,
+		ISmtpConnection connection,
+		ISmtpSettings configService)
 	{
-		_emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+		_sender = sender ?? throw new ArgumentNullException(nameof(sender));
+		_queue = queue ?? throw new ArgumentNullException(nameof(queue));
+		_connection = connection ?? throw new ArgumentNullException(nameof(connection));
 		_configService = configService ?? throw new ArgumentNullException(nameof(configService));
 
 		// Subscribe to mail service events
-		_emailService.EmailSent += OnEmailSent;
-		_emailService.EmailFailed += OnEmailFailed;
-		_emailService.QueueProcessed += OnQueueProcessed;
-		_emailService.CircuitStateChanged += OnCircuitStateChanged;
+		_sender.EmailSent += OnEmailSent;
+		_sender.EmailFailed += OnEmailFailed;
+		_queue.QueueProcessed += OnQueueProcessed;
+		_queue.CircuitStateChanged += OnCircuitStateChanged;
 
 		// The breaker may already be open when we wire up — mirror current
 		// state so the UI reflects reality on first render rather than only
 		// after the next transition.
 		ApplyCircuitState(
-			_emailService.IsCircuitOpen,
-			_emailService.ConsecutiveQueueFailures,
-			_emailService.LastQueueError,
-			_emailService.CircuitOpenedAt);
+			_queue.IsCircuitOpen,
+			_queue.ConsecutiveQueueFailures,
+			_queue.LastQueueError,
+			_queue.CircuitOpenedAt);
 
 		// Setup auto-refresh timer (every 30 seconds). The callback runs on
 		// a thread-pool thread, so RefreshEmailsAsync / LoadEmailsAsync are
@@ -141,7 +149,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 				IsLoading = true;
 				StatusMessage = "Loading emails...";
 
-				var emails = await _emailService.GetQueuedEmailsAsync();
+				var emails = await _queue.GetQueuedEmailsAsync();
 
 				Emails.Clear();
 				foreach (var email in emails)
@@ -196,11 +204,11 @@ public partial class EmailStatusViewModel : BaseViewModel
 			IsLoading = true;
 			StatusMessage = "Resetting all email retry counts...";
 
-			await _emailService.ResetRetryCountAsync();
+			await _queue.ResetRetryCountAsync();
 			StatusMessage = "All email retry counts reset. Processing queue...";
 
 			// Trigger queue processing
-			await _emailService.ProcessQueueAsync();
+			await _queue.ProcessQueueAsync();
 
 			// Refresh the display
 			await LoadEmailsAsync();
@@ -226,11 +234,11 @@ public partial class EmailStatusViewModel : BaseViewModel
 			IsLoading = true;
 			StatusMessage = "Retrying failed emails...";
 
-			await _emailService.RetryFailedEmailsAsync();
+			await _queue.RetryFailedEmailsAsync();
 			StatusMessage = "Failed emails reset to pending. Processing queue...";
 
 			// Trigger queue processing
-			await _emailService.ProcessQueueAsync();
+			await _queue.ProcessQueueAsync();
 
 			// Refresh the display
 			await LoadEmailsAsync();
@@ -257,10 +265,10 @@ public partial class EmailStatusViewModel : BaseViewModel
 		{
 			StatusMessage = $"Retrying email to {emailModel.To}...";
 
-			await _emailService.ResetRetryCountAsync(emailModel.Id.Value);
+			await _queue.ResetRetryCountAsync(emailModel.Id.Value);
 
 			// Trigger queue processing
-			await _emailService.ProcessQueueAsync();
+			await _queue.ProcessQueueAsync();
 
 			// Refresh the display
 			await LoadEmailsAsync();
@@ -315,15 +323,15 @@ public partial class EmailStatusViewModel : BaseViewModel
 	{
 		try
 		{
-			if (_emailService.IsOfflineMode)
+			if (_queue.IsOfflineMode)
 			{
-				_emailService.DisableOfflineMode();
+				_queue.DisableOfflineMode();
 				IsOnline = true;
 				StatusMessage = "Online mode enabled";
 			}
 			else
 			{
-				_emailService.EnableOfflineMode();
+				_queue.EnableOfflineMode();
 				IsOnline = false;
 				StatusMessage = "Offline mode enabled";
 			}
@@ -343,7 +351,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 			IsLoading = true;
 			StatusMessage = "Processing email queue...";
 
-			var result = await _emailService.ProcessQueueAsync();
+			var result = await _queue.ProcessQueueAsync();
 
 			if (result)
 			{
@@ -388,7 +396,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 			IsLoading = true;
 			StatusMessage = "Clearing sent emails...";
 
-			await _emailService.ClearSentEmailsAsync();
+			await _queue.ClearSentEmailsAsync();
 
 			// Refresh the display
 			await LoadEmailsAsync();
@@ -412,7 +420,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 		PendingEmails = Emails.Count(e => e.Status == EmailStatus.Pending);
 		SentEmails = Emails.Count(e => e.Status == EmailStatus.Sent);
 		FailedEmails = Emails.Count(e => e.Status == EmailStatus.Failed);
-		IsOnline = !_emailService.IsOfflineMode;
+		IsOnline = !_queue.IsOfflineMode;
 	}
 
 	private void OnEmailSent(object? sender, EmailSentEventArgs e)
@@ -501,14 +509,14 @@ public partial class EmailStatusViewModel : BaseViewModel
 
 			// Reset first — this flips _circuitOpen to false and fires
 			// CircuitStateChanged, which updates our observable state.
-			_emailService.ResetCircuitBreaker();
+			_queue.ResetCircuitBreaker();
 
 			// Now try to send. If the underlying issue is resolved, pending
 			// emails drain; if not, the breaker will re-trip after
 			// CircuitBreakerThreshold more failures from the background timer.
 			// Either way the user gets immediate feedback rather than waiting
 			// five minutes.
-			await _emailService.ProcessQueueAsync();
+			await _queue.ProcessQueueAsync();
 
 			// Refresh the list so status changes for individual emails
 			// (Pending → Sent / Failed) show up without another tap.
@@ -545,7 +553,7 @@ public partial class EmailStatusViewModel : BaseViewModel
 				return;
 			}
 
-			var result = await _emailService.TestSmtpReachabilityAsync(config);
+			var result = await _connection.TestSmtpReachabilityAsync(config);
 
 			if (result.IsReachable)
 			{
@@ -615,10 +623,10 @@ public partial class EmailStatusViewModel : BaseViewModel
 			_refreshTimer?.Dispose();
 
 			// Unsubscribe from events
-			_emailService.EmailSent -= OnEmailSent;
-			_emailService.EmailFailed -= OnEmailFailed;
-			_emailService.QueueProcessed -= OnQueueProcessed;
-			_emailService.CircuitStateChanged -= OnCircuitStateChanged;
+			_sender.EmailSent -= OnEmailSent;
+			_sender.EmailFailed -= OnEmailFailed;
+			_queue.QueueProcessed -= OnQueueProcessed;
+			_queue.CircuitStateChanged -= OnCircuitStateChanged;
 		}
 		base.Dispose(disposing);
 	}

@@ -20,7 +20,14 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	/// <para>What stays here is the tablet's own: the feature switches, the
 	/// device label and the active intergroup meeting, in Preferences.</para>
 	/// </summary>
-	public class ConfigurationService : IConfigurationService
+	public class ConfigurationService :
+		ISmtpSettings,
+		IUnitySettings,
+		ILogShippingSettings,
+		IAttendanceSettings,
+		IComplianceSettings,
+		ITabletSettings,
+		ISettingsCache
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<ConfigurationService>();
 

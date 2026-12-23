@@ -70,10 +70,10 @@ registered before they exist on Unity.
 View models do not open the database. `MemberEditor` makes their changes to
 members, and `LocalRecords` clears the tablet.
 
-A class takes the smallest interface it needs. `IConfigurationService` and
-`IEmailService` are the whole of the settings and the email service; most code
-takes one part, such as `IUnitySettings` or `IEmailSender`. A new part has to be
-added to `AddSettingsAndEmailParts`, and a test fails if it is not.
+A class takes the smallest interface it needs, such as `IUnitySettings` or
+`IEmailSender`. There is none for the whole of the settings or the email
+service. `AddSettings` and `AddEmail` register the one of each as all of its
+interfaces. A new one has to be added there, and a test fails if it is not.
 
 ### Tests and the specification
 

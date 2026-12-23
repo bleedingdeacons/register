@@ -33,7 +33,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	///      change-tracker race with ViewModels editing the same Member.
 	///
 	///   4. After a successful DB write on the acceptance path (only),
-	///      a confirmation email is queued via <see cref="IEmailService"/>
+	///      a confirmation email is queued via <see cref="IEmailSender"/>
 	///      using <see cref="IEmailTemplateService"/> to render
 	///      <c>Templates/ComplianceAcceptanceEmail.html</c>. This gives the
 	///      member their own copy of the audit trail (timestamp, method,
@@ -294,7 +294,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 
 		/// <summary>
 		/// Build a <see cref="ComplianceEmail"/> for the given member and
-		/// queue it via <see cref="IEmailService"/>. Mirrors
+		/// queue it via <see cref="IEmailSender"/>. Mirrors
 		/// <c>AttendanceService.TryQueueWelcomeEmailsAsync</c> in shape:
 		/// feature-gate inside the helper so the toggle is a single point
 		/// of change; skip silently when no email is on file; per-recipient

@@ -23,17 +23,23 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<ApiSettingsViewModel>();
 
-		private readonly IConfigurationService _configService;
+		private readonly IUnitySettings _unitySettings;
+		private readonly ILogShippingSettings _logShippingSettings;
+		private readonly ISettingsCache _settingsCache;
 
 		private UnityConfiguration _unity = new();
 		private BetterStackConfiguration _betterStack = new();
 
 		public ApiSettingsViewModel(
-			IConfigurationService configService,
+			IUnitySettings unitySettings,
+			ILogShippingSettings logShippingSettings,
+			ISettingsCache settingsCache,
 			TheBleedingDeacons.Freedom.Client.FreedomClient? freedom = null,
 			TheBleedingDeacons.Freedom.Client.FreedomOptions? freedomOptions = null)
 		{
-			_configService = configService;
+			_unitySettings = unitySettings;
+			_logShippingSettings = logShippingSettings;
+			_settingsCache = settingsCache;
 			_freedom = freedom;
 			FreedomSite = freedomOptions is null
 				? "None: this build names no Freedom site"
@@ -207,8 +213,8 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 
 		private async Task LoadConfigurationAsync()
 		{
-			_unity = await _configService.LoadUnityConfigurationAsync();
-			_betterStack = await _configService.LoadBetterStackConfigurationAsync();
+			_unity = await _unitySettings.LoadUnityConfigurationAsync();
+			_betterStack = await _logShippingSettings.LoadBetterStackConfigurationAsync();
 
 			UnityBaseUrl = string.IsNullOrWhiteSpace(_unity.BaseUrl) ? "Not set" : _unity.BaseUrl;
 			UnityApiKey = string.IsNullOrEmpty(_unity.ApiKey) ? "Not set" : "Set";

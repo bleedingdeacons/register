@@ -14,7 +14,7 @@ using TheBleedingDeacons.Intergroup.Register.Support;
 
 namespace TheBleedingDeacons.Intergroup.Register.Services
 {
-	public class EmailService : IEmailService, IDisposable
+	public class EmailService : IEmailSender, IEmailQueue, ISmtpConnection, IDisposable
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<EmailService>();
 

@@ -123,7 +123,7 @@ public static class MauiProgram
 
 		// Add configuration service. Given the Freedom client when there is
 		// one, so a value Freedom holds is laid over the tablet's own.
-		builder.Services.AddSingleton<IConfigurationService>(sp =>
+		builder.Services.AddSettings(sp =>
 			new ConfigurationService(sp.GetService<TheBleedingDeacons.Freedom.Client.FreedomClient>()));
 
 		// Both logs in the one directory; see EventLogDirectory for where and why.
@@ -291,7 +291,7 @@ public static class MauiProgram
 		// This is safe because the service only uses IDbContextFactory<MailDbContext>
 		// (which is registered as singleton) rather than a scoped DbContext directly.
 		// SMTP configuration changes are applied via UpdateConfigurationAsync().
-		builder.Services.AddSingleton<IEmailService>(provider =>
+		builder.Services.AddEmail(provider =>
 		{
 			var dbContextFactory = provider.GetRequiredService<IDbContextFactory<MailDbContext>>();
 			var configService = provider.GetRequiredService<ISmtpSettings>();
@@ -308,9 +308,6 @@ public static class MauiProgram
 				smtpConfig.EnableSsl
 			);
 		});
-
-		// Each part of the settings and of the email service, for what uses only that.
-		builder.Services.AddSettingsAndEmailParts();
 
 		// ── Views ─────────────────────────────────────────────────────
 		builder.Services.AddTransient<MailSettingsPage>();
