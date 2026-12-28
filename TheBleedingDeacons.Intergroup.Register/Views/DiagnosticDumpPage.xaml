@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.DiagnosticDumpPage"
+    AutomationId="DiagnosticDumpPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:viewmodels="clr-namespace:TheBleedingDeacons.Intergroup.Register.ViewModels"
@@ -30,6 +31,7 @@
                             FontSize="16"
                             Text="Available Database Files:" />
                         <Button
+                            AutomationId="DiagnosticDumpRefreshButton"
                             Grid.Column="1"
                             BackgroundColor="Transparent"
                             Command="{Binding RefreshDatabaseListCommand}"
@@ -42,13 +44,14 @@
                     </Grid>
 
                     <CollectionView
+                        AutomationId="DiagnosticDumpDatabaseList"
                         ItemsSource="{Binding DatabaseFiles}"
                         MaximumHeightRequest="200"
                         SelectedItem="{Binding SelectedDatabaseFileInfo}"
                         SelectionMode="Single">
                         <CollectionView.ItemTemplate>
                             <DataTemplate x:DataType="viewmodels:DatabaseFileInfo">
-                                <Border Margin="0,2">
+                                <Border AutomationId="DiagnosticDumpDatabaseRow" Margin="0,2">
                                     <Border.Triggers>
                                         <DataTrigger
                                             Binding="{Binding IsSelected}"
@@ -80,12 +83,14 @@
                                         RowDefinitions="Auto,Auto">
 
                                         <Label
+                                            AutomationId="DiagnosticDumpDatabaseRowFileName"
                                             Grid.Row="0"
                                             Grid.Column="0"
                                             FontAttributes="Bold"
                                             FontSize="14"
                                             Text="{Binding FileName}" />
                                         <Label
+                                            AutomationId="DiagnosticDumpDatabaseRowSize"
                                             Grid.Row="0"
                                             Grid.Column="1"
                                             FontSize="12"
@@ -93,6 +98,7 @@
                                             TextColor="{AppThemeBinding Light=#666666,
                                                                         Dark=#CCCCCC}" />
                                         <Label
+                                            AutomationId="DiagnosticDumpDatabaseRowDetails"
                                             Grid.Row="1"
                                             Grid.Column="0"
                                             Grid.ColumnSpan="2">
@@ -146,6 +152,7 @@
                         FontSize="14"
                         Text="Selected Database:" />
                     <Label
+                        AutomationId="DiagnosticDumpSelectedDatabase"
                         FontSize="12"
                         LineBreakMode="TailTruncation"
                         Text="{Binding SelectedDatabaseFile}"
@@ -156,6 +163,7 @@
 
             <!--  Backup Button  -->
             <Button
+                AutomationId="DiagnosticDumpCreateBackupButton"
                 BackgroundColor="{AppThemeBinding Light=#007ACC,
                                                   Dark=#0E7ACC}"
                 Command="{Binding BackupDatabaseCommand}"
@@ -175,6 +183,7 @@
                 gives the property two writers racing at page load.
             -->
             <Button
+                AutomationId="DiagnosticDumpExportLogsButton"
                 BackgroundColor="{AppThemeBinding Light=#007ACC,
                                                   Dark=#0E7ACC}"
                 Command="{Binding ExportLogsCommand}"
@@ -187,6 +196,7 @@
 
             <!--  Progress Indicator  -->
             <ActivityIndicator
+                AutomationId="DiagnosticDumpSpinner"
                 HeightRequest="30"
                 IsRunning="{Binding IsBackupInProgress}"
                 IsVisible="{Binding IsBackupInProgress}"
@@ -216,16 +226,19 @@
                         FontSize="16"
                         Text="Status:" />
                     <Label
+                        AutomationId="DiagnosticDumpStatusMessage"
                         FontSize="14"
                         LineBreakMode="WordWrap"
                         Text="{Binding StatusMessage}" />
                     <Label
+                        AutomationId="DiagnosticDumpLastBackupDate"
                         Margin="0,5,0,0"
                         FontSize="12"
                         Text="{Binding LastBackupDate}"
                         TextColor="{AppThemeBinding Light=#888888,
                                                     Dark=#AAAAAA}" />
                     <Label
+                        AutomationId="DiagnosticDumpLastLogExportDate"
                         FontSize="12"
                         Text="{Binding LastLogExportDate}"
                         TextColor="{AppThemeBinding Light=#888888,

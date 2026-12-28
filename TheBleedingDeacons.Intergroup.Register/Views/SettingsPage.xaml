@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.SettingsPage"
+    AutomationId="SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
@@ -30,6 +31,7 @@
                     Text="Settings" />
 
                 <Label
+                    AutomationId="SettingsBuildSummary"
                     FontSize="12"
                     HorizontalOptions="Center"
                     Text="{Binding BuildSummary}"
@@ -40,6 +42,7 @@
             <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
                 <Button
                     x:Name="MailSettingButton"
+                    AutomationId="SettingsMailSettingsButton"
                     Grid.Column="0"
                     BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
                                                       Dark={StaticResource PrimaryDark}}"
@@ -52,6 +55,7 @@
 
                 <Button
                     x:Name="EmailStatusButton"
+                    AutomationId="SettingsEmailStatusButton"
                     Grid.Column="1"
                     BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
                                                       Dark={StaticResource PrimaryDark}}"
@@ -65,6 +69,7 @@
 
             <Button
                 x:Name="ApiSettingsButton"
+                AutomationId="SettingsApiSettingsButton"
                 BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
                                                   Dark={StaticResource PrimaryDark}}"
                 Command="{Binding NavigateToApiSettingsCommand}"
@@ -76,6 +81,7 @@
 
             <Button
                 x:Name="BackupButton"
+                AutomationId="SettingsDiagnosticsButton"
                 BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
                                                   Dark={StaticResource PrimaryDark}}"
                 Command="{Binding NavigateToBackupCommand}"
@@ -127,6 +133,7 @@
                         VerticalOptions="Center" />
 
                     <Switch
+                        AutomationId="SettingsEventLogSwitch"
                         Grid.Row="0"
                         Grid.RowSpan="2"
                         Grid.Column="1"
@@ -193,6 +200,7 @@
                             VerticalOptions="Center" />
 
                         <Switch
+                            AutomationId="SettingsAutoRegisterPositionsSwitch"
                             Grid.Row="0"
                             Grid.Column="1"
                             IsToggled="{Binding IsAutoRegisterPositionsOnGroupEnabled, Mode=TwoWay}"
@@ -234,6 +242,7 @@
                             VerticalOptions="Center" />
 
                         <Switch
+                            AutomationId="SettingsSingleGsrShortcutSwitch"
                             Grid.Row="0"
                             Grid.Column="1"
                             IsToggled="{Binding IsSingleGsrShortcutEnabled, Mode=TwoWay}"
@@ -275,6 +284,7 @@
                             VerticalOptions="Center" />
 
                         <Switch
+                            AutomationId="SettingsWelcomeEmailSwitch"
                             Grid.Row="0"
                             Grid.Column="1"
                             IsToggled="{Binding IsWelcomeEmailOnRegistrationEnabled, Mode=TwoWay}"
@@ -316,6 +326,7 @@
                             VerticalOptions="Center" />
 
                         <Switch
+                            AutomationId="SettingsAddPositionHolderSwitch"
                             Grid.Row="0"
                             Grid.Column="1"
                             IsToggled="{Binding IsAddPositionHolderEnabled, Mode=TwoWay}"
@@ -358,6 +369,7 @@
                             VerticalOptions="Center" />
 
                         <Switch
+                            AutomationId="SettingsButtonSoundSwitch"
                             Grid.Row="0"
                             Grid.Column="1"
                             IsToggled="{Binding IsButtonSoundEnabled, Mode=TwoWay}"
@@ -400,6 +412,7 @@
                             VerticalOptions="Center" />
 
                         <Switch
+                            AutomationId="SettingsScreenCodeSwitch"
                             Grid.Row="0"
                             Grid.Column="1"
                             IsToggled="{Binding IsScreenCodeRequired, Mode=TwoWay}"
@@ -460,11 +473,13 @@
                                                     Dark={StaticResource Gray300}}" />
 
                     <Entry
+                        AutomationId="SettingsDeviceLabelEntry"
                         ClearButtonVisibility="WhileEditing"
                         Placeholder="{Binding DeviceLabelPlaceholder}"
                         Text="{Binding DeviceLabel, Mode=TwoWay}" />
 
                     <Button
+                        AutomationId="SettingsSaveDeviceLabelButton"
                         BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
                                                           Dark={StaticResource PrimaryDark}}"
                         Command="{Binding SaveDeviceLabelCommand}"
@@ -477,6 +492,7 @@
                         WidthRequest="160" />
 
                     <Label
+                        AutomationId="SettingsDeviceLabelStatus"
                         FontSize="13"
                         IsVisible="{Binding IsDeviceLabelStatusVisible}"
                         Text="{Binding DeviceLabelStatusMessage}"
@@ -508,6 +524,7 @@
                         VerticalOptions="Center" />
 
                     <Switch
+                        AutomationId="SettingsDebugLoggingSwitch"
                         Grid.Row="0"
                         Grid.Column="1"
                         IsToggled="{Binding IsDebugLoggingEnabled, Mode=TwoWay}"
@@ -594,6 +611,7 @@
                                                         Dark={StaticResource Gray300}}"
                             VerticalOptions="Center" />
                         <Label
+                            AutomationId="SettingsPrivacyPolicyTitle"
                             Grid.Row="0"
                             Grid.Column="1"
                             FontAttributes="Bold"
@@ -610,6 +628,7 @@
                                                         Dark={StaticResource Gray300}}"
                             VerticalOptions="Center" />
                         <Label
+                            AutomationId="SettingsPrivacyPolicyVersion"
                             Grid.Row="1"
                             Grid.Column="1"
                             FontAttributes="Bold"
@@ -625,6 +644,7 @@
                                                         Dark={StaticResource Gray300}}"
                             VerticalOptions="Center" />
                         <Label
+                            AutomationId="SettingsPrivacyPolicyModified"
                             Grid.Row="2"
                             Grid.Column="1"
                             FontSize="14"
@@ -639,6 +659,7 @@
                                                         Dark={StaticResource Gray300}}"
                             VerticalOptions="Center" />
                         <Label
+                            AutomationId="SettingsPrivacyPolicyCachedAt"
                             Grid.Row="3"
                             Grid.Column="1"
                             FontSize="14"
@@ -655,6 +676,7 @@
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
 
                         <ActivityIndicator
+                            AutomationId="SettingsPrivacyPolicySpinner"
                             Grid.Column="0"
                             IsRunning="{Binding IsPrivacyPolicyLoading}"
                             IsVisible="{Binding IsPrivacyPolicyLoading}"
@@ -662,6 +684,7 @@
                             WidthRequest="20" />
 
                         <Button
+                            AutomationId="SettingsRefreshPrivacyPolicyButton"
                             Grid.Column="2"
                             BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
                                                               Dark={StaticResource PrimaryDark}}"
@@ -683,6 +706,7 @@
                         on IsPrivacyPolicyStatusError.
                     -->
                     <Label
+                        AutomationId="SettingsPrivacyPolicyStatus"
                         FontSize="13"
                         IsVisible="{Binding IsPrivacyPolicyStatusVisible}"
                         Text="{Binding PrivacyPolicyStatusMessage}">
@@ -726,7 +750,7 @@
                         TextColor="{AppThemeBinding Light={StaticResource Gray600},
                                                     Dark={StaticResource Gray300}}" />
 
-                    <Label FontSize="16" Text="{Binding ComplianceEmail}" />
+                    <Label AutomationId="SettingsComplianceEmail" FontSize="16" Text="{Binding ComplianceEmail}" />
                 </StackLayout>
             </Border>
 
@@ -751,6 +775,7 @@
                                             Dark=#EF5350}" />
 
             <Label
+                AutomationId="SettingsResetDeviceStatus"
                 FontSize="14"
                 HorizontalOptions="Center"
                 IsVisible="{Binding IsPurgeStatusVisible}"
@@ -773,6 +798,7 @@
 
             <Button
                 x:Name="PurgeDatabaseButton"
+                AutomationId="SettingsResetDeviceButton"
                 BackgroundColor="{AppThemeBinding Light=#D32F2F,
                                                   Dark=#C62828}"
                 Command="{Binding PurgeDatabaseCommand}"

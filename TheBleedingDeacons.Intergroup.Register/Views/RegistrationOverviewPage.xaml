@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="TheBleedingDeacons.Intergroup.Register.Views.RegistrationOverviewPage"
+<ContentPage AutomationId="RegistrationOverviewPage"
+             x:Class="TheBleedingDeacons.Intergroup.Register.Views.RegistrationOverviewPage"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TheBleedingDeacons.Intergroup.Register.ViewModels"
@@ -28,7 +29,8 @@
                     <!-- Groups tab -->
                     <Grid Grid.Column="0"
                           RowDefinitions="*,3">
-                        <Button Grid.Row="0"
+                        <Button AutomationId="OverviewGroupsTabButton"
+                                Grid.Row="0"
                                 Text="Groups"
                                 Command="{Binding ShowGroupsTabCommand}"
                                 Style="{StaticResource M3TabButtonStyle}">
@@ -49,7 +51,8 @@
                     <!-- Positions tab -->
                     <Grid Grid.Column="1"
                           RowDefinitions="*,3">
-                        <Button Grid.Row="0"
+                        <Button AutomationId="OverviewPositionsTabButton"
+                                Grid.Row="0"
                                 Text="Positions"
                                 Command="{Binding ShowPositionsTabCommand}"
                                 Style="{StaticResource M3TabButtonStyle}">
@@ -70,7 +73,8 @@
                     <!-- Members tab -->
                     <Grid Grid.Column="2"
                           RowDefinitions="*,3">
-                        <Button Grid.Row="0"
+                        <Button AutomationId="OverviewMembersTabButton"
+                                Grid.Row="0"
                                 Text="Members"
                                 Command="{Binding ShowMembersTabCommand}"
                                 Style="{StaticResource M3TabButtonStyle}">
@@ -97,13 +101,15 @@
                 </Grid>
 
                 <!-- ═══ Row 1: Summary strip (changes with selected tab) ═══ -->
-                <Label Grid.Row="1"
+                <Label AutomationId="OverviewGroupsSummary"
+                       Grid.Row="1"
                        Text="{Binding GroupsSummary}"
                        IsVisible="{Binding IsGroupsTabSelected}"
                        FontSize="13"
                        Padding="16,12,16,4"
                        Style="{StaticResource SecondaryTextStyle}"/>
-                <Label Grid.Row="1"
+                <Label AutomationId="OverviewPositionsSummary"
+                       Grid.Row="1"
                        Text="{Binding PositionsSummary}"
                        IsVisible="{Binding IsPositionsTabSelected}"
                        FontSize="13"
@@ -113,10 +119,12 @@
                                      IsVisible="{Binding IsMembersTabSelected}"
                                      Padding="16,12,16,4"
                                      Spacing="8">
-                    <Label Text="{Binding MembersSummary}"
+                    <Label AutomationId="OverviewMembersSummary"
+                           Text="{Binding MembersSummary}"
                            FontSize="13"
                            Style="{StaticResource SecondaryTextStyle}"/>
-                    <controls:ClearableEntry Text="{Binding MemberSearchText, Mode=TwoWay}"
+                    <controls:ClearableEntry AutomationId="OverviewMemberSearchEntry"
+                                             Text="{Binding MemberSearchText, Mode=TwoWay}"
                                              Placeholder="Search by name, group or position..."
                                              FontSize="16"
                                              HeightRequest="44"
@@ -129,10 +137,12 @@
                 <Grid Grid.Row="2">
 
                     <!-- ─── GROUPS TAB ─── -->
-                    <RefreshView Command="{Binding LoadCommand}"
+                    <RefreshView AutomationId="OverviewGroupsRefreshView"
+                                 Command="{Binding LoadCommand}"
                                  IsRefreshing="{Binding IsLoading, Mode=OneWay}"
                                  IsVisible="{Binding IsGroupsTabSelected}">
-                        <CollectionView ItemsSource="{Binding Groups}"
+                        <CollectionView AutomationId="OverviewGroupList"
+                                        ItemsSource="{Binding Groups}"
                                         SelectionMode="None">
                             <CollectionView.ItemsLayout>
                                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
@@ -153,7 +163,8 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:OverviewGroup">
-                                    <Border Style="{StaticResource M3ListItemCardStyle}"
+                                    <Border AutomationId="OverviewGroupRow"
+                                            Style="{StaticResource M3ListItemCardStyle}"
                                             Margin="16,0,16,8">
 
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto"
@@ -182,7 +193,8 @@
                                             </Label>
 
                                             <!-- Group name -->
-                                            <Label Grid.Row="0" Grid.Column="1"
+                                            <Label AutomationId="OverviewGroupRowName"
+                                                   Grid.Row="0" Grid.Column="1"
                                                    Text="{Binding Entity.Name}"
                                                    FontSize="16"
                                                    FontAttributes="Bold"
@@ -190,21 +202,24 @@
                                                    TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
 
                                             <!-- GSR / proxy name -->
-                                            <Label Grid.Row="1" Grid.Column="1"
+                                            <Label AutomationId="OverviewGroupRowGsr"
+                                                   Grid.Row="1" Grid.Column="1"
                                                    Text="{Binding DisplayGsr}"
                                                    FontSize="13"
                                                    LineBreakMode="TailTruncation"
                                                    Style="{StaticResource SecondaryTextStyle}"/>
 
                                             <!-- Switch -->
-                                            <Switch Grid.Row="0" Grid.Column="2"
+                                            <Switch AutomationId="OverviewGroupRowRegisteredSwitch"
+                                                    Grid.Row="0" Grid.Column="2"
                                                     Grid.RowSpan="2"
                                                     VerticalOptions="Center"
                                                     IsEnabled="{Binding IsToggleEnabled}"
                                                     IsToggled="{Binding IsRegistered, Mode=TwoWay}"/>
 
                                             <!-- Details text button -->
-                                            <Button Grid.Row="0" Grid.Column="3"
+                                            <Button AutomationId="OverviewGroupRowDetailsButton"
+                                                    Grid.Row="0" Grid.Column="3"
                                                     Grid.RowSpan="2"
                                                     Text="Details"
                                                     Style="{StaticResource M3TextButtonStyle}"
@@ -219,10 +234,12 @@
                     </RefreshView>
 
                     <!-- ─── POSITIONS TAB ─── -->
-                    <RefreshView Command="{Binding LoadCommand}"
+                    <RefreshView AutomationId="OverviewPositionsRefreshView"
+                                 Command="{Binding LoadCommand}"
                                  IsRefreshing="{Binding IsLoading, Mode=OneWay}"
                                  IsVisible="{Binding IsPositionsTabSelected}">
-                        <CollectionView ItemsSource="{Binding Positions}"
+                        <CollectionView AutomationId="OverviewPositionList"
+                                        ItemsSource="{Binding Positions}"
                                         SelectionMode="None">
                             <CollectionView.ItemsLayout>
                                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
@@ -243,7 +260,8 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:OverviewPosition">
-                                    <Border Style="{StaticResource M3ListItemCardStyle}"
+                                    <Border AutomationId="OverviewPositionRow"
+                                            Style="{StaticResource M3ListItemCardStyle}"
                                             Margin="16,0,16,8">
 
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto"
@@ -270,26 +288,30 @@
                                                 </Label.Triggers>
                                             </Label>
 
-                                            <Label Grid.Row="0" Grid.Column="1"
+                                            <Label AutomationId="OverviewPositionRowName"
+                                                   Grid.Row="0" Grid.Column="1"
                                                    Text="{Binding Entity.ShortDescription}"
                                                    FontSize="16"
                                                    FontAttributes="Bold"
                                                    LineBreakMode="TailTruncation"
                                                    TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
 
-                                            <Label Grid.Row="1" Grid.Column="1"
+                                            <Label AutomationId="OverviewPositionRowHolder"
+                                                   Grid.Row="1" Grid.Column="1"
                                                    Text="{Binding DisplayHolder}"
                                                    FontSize="13"
                                                    LineBreakMode="TailTruncation"
                                                    Style="{StaticResource SecondaryTextStyle}"/>
 
-                                            <Switch Grid.Row="0" Grid.Column="2"
+                                            <Switch AutomationId="OverviewPositionRowRegisteredSwitch"
+                                                    Grid.Row="0" Grid.Column="2"
                                                     Grid.RowSpan="2"
                                                     VerticalOptions="Center"
                                                     IsEnabled="{Binding IsToggleEnabled}"
                                                     IsToggled="{Binding IsRegistered, Mode=TwoWay}"/>
 
-                                            <Button Grid.Row="0" Grid.Column="3"
+                                            <Button AutomationId="OverviewPositionRowDetailsButton"
+                                                    Grid.Row="0" Grid.Column="3"
                                                     Grid.RowSpan="2"
                                                     Text="Details"
                                                     Style="{StaticResource M3TextButtonStyle}"
@@ -304,10 +326,12 @@
                     </RefreshView>
 
                     <!-- ─── MEMBERS TAB ─── -->
-                    <RefreshView Command="{Binding LoadCommand}"
+                    <RefreshView AutomationId="OverviewMembersRefreshView"
+                                 Command="{Binding LoadCommand}"
                                  IsRefreshing="{Binding IsLoading, Mode=OneWay}"
                                  IsVisible="{Binding IsMembersTabSelected}">
-                        <CollectionView ItemsSource="{Binding Members}"
+                        <CollectionView AutomationId="OverviewMemberList"
+                                        ItemsSource="{Binding Members}"
                                         SelectionMode="None">
                             <CollectionView.ItemsLayout>
                                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="0"/>
@@ -328,7 +352,8 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:OverviewMember">
-                                    <Border Style="{StaticResource M3ListItemCardStyle}"
+                                    <Border AutomationId="OverviewMemberRow"
+                                            Style="{StaticResource M3ListItemCardStyle}"
                                             Margin="16,0,16,8">
 
                                         <Grid ColumnDefinitions="*,Auto"
@@ -336,7 +361,8 @@
                                               RowDefinitions="Auto,Auto,Auto">
 
                                             <!-- Member name -->
-                                            <Label Grid.Row="0" Grid.Column="0"
+                                            <Label AutomationId="OverviewMemberRowName"
+                                                   Grid.Row="0" Grid.Column="0"
                                                    Text="{Binding Entity.AnonymousName}"
                                                    FontSize="16"
                                                    FontAttributes="Bold"
@@ -344,7 +370,8 @@
                                                    TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
 
                                             <!-- Current group assignment -->
-                                            <Label Grid.Row="1" Grid.Column="0"
+                                            <Label AutomationId="OverviewMemberRowGroup"
+                                                   Grid.Row="1" Grid.Column="0"
                                                    FontSize="13"
                                                    LineBreakMode="TailTruncation"
                                                    Style="{StaticResource SecondaryTextStyle}">
@@ -357,7 +384,8 @@
                                             </Label>
 
                                             <!-- Current position assignment -->
-                                            <Label Grid.Row="2" Grid.Column="0"
+                                            <Label AutomationId="OverviewMemberRowPosition"
+                                                   Grid.Row="2" Grid.Column="0"
                                                    FontSize="13"
                                                    LineBreakMode="TailTruncation"
                                                    Style="{StaticResource SecondaryTextStyle}">
@@ -369,7 +397,8 @@
                                                 </Label.FormattedText>
                                             </Label>
 
-                                            <Button Grid.Row="0" Grid.Column="1"
+                                            <Button AutomationId="OverviewMemberRowMoveButton"
+                                                    Grid.Row="0" Grid.Column="1"
                                                     Grid.RowSpan="3"
                                                     Text="Move"
                                                     Style="{StaticResource M3TextButtonStyle}"

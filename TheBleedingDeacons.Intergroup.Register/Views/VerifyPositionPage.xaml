@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.VerifyPositionPage"
+    AutomationId="VerifyPositionPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:TheBleedingDeacons.Intergroup.Register.Controls"
@@ -45,6 +46,7 @@
                     <Grid IsVisible="{Binding HasActiveHolders}">
                         <CollectionView
                             x:Name="ActiveHoldersCollectionView"
+                            AutomationId="VerifyPositionHolderList"
                             HeightRequest="430"
                             HorizontalOptions="Center"
                             ItemsSource="{Binding ActiveHolders}"
@@ -73,6 +75,7 @@
                         <!--  Scroll chevrons  -->
                         <Button
                             x:Name="ActiveHoldersScrollLeftButton"
+                            AutomationId="VerifyPositionScrollLeftButton"
                             Margin="8,0,0,0"
                             Padding="0"
                             BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -90,6 +93,7 @@
                             WidthRequest="44" />
                         <Button
                             x:Name="ActiveHoldersScrollRightButton"
+                            AutomationId="VerifyPositionScrollRightButton"
                             Margin="0,0,8,0"
                             Padding="0"
                             BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -108,7 +112,7 @@
                     </Grid>
 
                     <!--  Empty state card  -->
-                    <Border IsVisible="{Binding HasActiveHolders, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource M3CardStyle}">
+                    <Border AutomationId="VerifyPositionEmptyState" IsVisible="{Binding HasActiveHolders, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource M3CardStyle}">
                         <VerticalStackLayout
                             Padding="12"
                             HorizontalOptions="Center"
@@ -146,12 +150,14 @@
                         ColumnDefinitions="*,*"
                         ColumnSpacing="12">
                         <Button
+                            AutomationId="VerifyPositionNoButton"
                             Grid.Column="0"
                             Command="{Binding NoCommand}"
                             HorizontalOptions="Fill"
                             Style="{StaticResource M3SecondaryButtonStyle}"
                             Text="No" />
                         <Button
+                            AutomationId="VerifyPositionYesButton"
                             Grid.Column="1"
                             Command="{Binding YesCommand}"
                             HorizontalOptions="Fill"

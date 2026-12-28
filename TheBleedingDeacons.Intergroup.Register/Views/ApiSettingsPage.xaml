@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.ApiSettingsPage"
+    AutomationId="ApiSettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:tc="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
@@ -46,19 +47,22 @@
                     <Label FontSize="13" Text="Sign this tablet in with a Google account the intergroup has set up (a tablet account or your own). Its mail, Unity and logging settings come from the site and nowhere else." />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
                         <Label FontAttributes="Bold" Text="Site" />
-                        <Label Grid.Column="1" Text="{Binding FreedomSite}" />
+                        <Label AutomationId="ApiSettingsFreedomSite" Grid.Column="1" Text="{Binding FreedomSite}" />
                     </Grid>
-                    <Label Text="{Binding FreedomStatus}" />
+                    <Label AutomationId="ApiSettingsFreedomStatus" Text="{Binding FreedomStatus}" />
                     <HorizontalStackLayout Spacing="10">
                         <Button
+                            AutomationId="ApiSettingsFreedomSignInButton"
                             Command="{Binding SignInToFreedomCommand}"
                             IsEnabled="{Binding IsFreedomIdle}"
                             Text="Sign in" />
                         <Button
+                            AutomationId="ApiSettingsFreedomCheckNowButton"
                             Command="{Binding SyncFreedomCommand}"
                             IsEnabled="{Binding IsFreedomIdle}"
                             Text="Check now" />
                         <Button
+                            AutomationId="ApiSettingsFreedomSignOutButton"
                             Command="{Binding SignOutOfFreedomCommand}"
                             IsEnabled="{Binding IsFreedomIdle}"
                             Text="Sign out" />
@@ -73,7 +77,7 @@
                 IsVisible="{Binding IsFreedomAvailable, Converter={StaticResource InvertedBoolConverter}}">
                 <VerticalStackLayout Spacing="6">
                     <Label Text="This build names no Freedom site, so the tablet has no Unity or logging settings. Settings come only from Freedom: the build's appsettings.json needs a Freedom section." />
-                    <Label FontAttributes="Bold" Text="{Binding FreedomSite}" />
+                    <Label AutomationId="ApiSettingsFreedomSiteReadOnly" FontAttributes="Bold" Text="{Binding FreedomSite}" />
                 </VerticalStackLayout>
             </Frame>
 
@@ -100,6 +104,7 @@
                         BorderColor="Transparent"
                         IsVisible="{Binding IsUnityStatusVisible}">
                         <Label
+                            AutomationId="ApiSettingsUnityStatusMessage"
                             FontAttributes="Bold"
                             Text="{Binding UnityStatusMessage}"
                             TextColor="White" />
@@ -112,13 +117,14 @@
                             RowDefinitions="Auto,Auto"
                             RowSpacing="12">
                             <Label Grid.Row="0" FontAttributes="Bold" Text="Site" />
-                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding UnityBaseUrl}" />
+                            <Label AutomationId="ApiSettingsUnityBaseUrl" Grid.Row="0" Grid.Column="1" Text="{Binding UnityBaseUrl}" />
                             <Label Grid.Row="1" FontAttributes="Bold" Text="API key" />
-                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding UnityApiKey}" />
+                            <Label AutomationId="ApiSettingsUnityApiKey" Grid.Row="1" Grid.Column="1" Text="{Binding UnityApiKey}" />
                         </Grid>
                     </Frame>
 
                     <Button
+                        AutomationId="ApiSettingsTestUnityButton"
                         BackgroundColor="{AppThemeBinding Light=#4CAF50,
                                                           Dark=#22C55E}"
                         Command="{Binding TestUnityConnectionCommand}"
@@ -152,6 +158,7 @@
                         BorderColor="Transparent"
                         IsVisible="{Binding IsBetterStackStatusVisible}">
                         <Label
+                            AutomationId="ApiSettingsBetterStackStatusMessage"
                             FontAttributes="Bold"
                             Text="{Binding BetterStackStatusMessage}"
                             TextColor="White" />
@@ -164,13 +171,14 @@
                             RowDefinitions="Auto,Auto"
                             RowSpacing="12">
                             <Label Grid.Row="0" FontAttributes="Bold" Text="Endpoint" />
-                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding BetterStackEndpoint}" />
+                            <Label AutomationId="ApiSettingsBetterStackEndpoint" Grid.Row="0" Grid.Column="1" Text="{Binding BetterStackEndpoint}" />
                             <Label Grid.Row="1" FontAttributes="Bold" Text="Source token" />
-                            <Label Grid.Row="1" Grid.Column="1" Text="{Binding BetterStackSourceToken}" />
+                            <Label AutomationId="ApiSettingsBetterStackSourceToken" Grid.Row="1" Grid.Column="1" Text="{Binding BetterStackSourceToken}" />
                         </Grid>
                     </Frame>
 
                     <Button
+                        AutomationId="ApiSettingsTestBetterStackButton"
                         BackgroundColor="{AppThemeBinding Light=#4CAF50,
                                                           Dark=#22C55E}"
                         Command="{Binding TestBetterStackConnectionCommand}"

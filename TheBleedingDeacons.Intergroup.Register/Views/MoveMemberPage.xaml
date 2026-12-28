@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="TheBleedingDeacons.Intergroup.Register.Views.MoveMemberPage"
+<ContentPage AutomationId="MoveMemberPage"
+             x:Class="TheBleedingDeacons.Intergroup.Register.Views.MoveMemberPage"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TheBleedingDeacons.Intergroup.Register.ViewModels"
@@ -24,11 +25,12 @@
                     <!-- ═══ Current assignments ═══ -->
                     <Border Style="{StaticResource M3CardStyle}">
                         <VerticalStackLayout Spacing="6">
-                            <Label Text="{Binding MemberName}"
+                            <Label AutomationId="MoveMemberName"
+                                   Text="{Binding MemberName}"
                                    FontSize="20"
                                    FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
-                            <Label FontSize="14" Style="{StaticResource SecondaryTextStyle}">
+                            <Label AutomationId="MoveMemberCurrentGroup" FontSize="14" Style="{StaticResource SecondaryTextStyle}">
                                 <Label.FormattedText>
                                     <FormattedString>
                                         <Span Text="Current group: " FontAttributes="Bold"/>
@@ -36,7 +38,7 @@
                                     </FormattedString>
                                 </Label.FormattedText>
                             </Label>
-                            <Label FontSize="14" Style="{StaticResource SecondaryTextStyle}">
+                            <Label AutomationId="MoveMemberCurrentPosition" FontSize="14" Style="{StaticResource SecondaryTextStyle}">
                                 <Label.FormattedText>
                                     <FormattedString>
                                         <Span Text="Current position: " FontAttributes="Bold"/>
@@ -51,14 +53,16 @@
                     <Border Style="{StaticResource M3CardStyle}">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="Group" Style="{StaticResource FieldLabelStyle}"/>
-                            <Picker Title="Choose a group"
+                            <Picker AutomationId="MoveMemberGroupPicker"
+                                    Title="Choose a group"
                                     ItemsSource="{Binding GroupOptions}"
                                     ItemDisplayBinding="{Binding Name, x:DataType=vm:AssignmentOption}"
                                     SelectedItem="{Binding SelectedGroup, Mode=TwoWay}"
                                     FontSize="18"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource Gray800}}"
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
-                            <Label Text="{Binding GroupNote}"
+                            <Label AutomationId="MoveMemberGroupNote"
+                                   Text="{Binding GroupNote}"
                                    IsVisible="{Binding HasGroupNote}"
                                    FontSize="13"
                                    Style="{StaticResource SecondaryTextStyle}"/>
@@ -69,7 +73,8 @@
                                        FontSize="16"
                                        VerticalOptions="Center"
                                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
-                                <Switch Grid.Column="1"
+                                <Switch AutomationId="MoveMemberGsrSwitch"
+                                        Grid.Column="1"
                                         IsToggled="{Binding IsGsr, Mode=TwoWay}"
                                         VerticalOptions="Center"/>
                             </Grid>
@@ -80,20 +85,23 @@
                     <Border Style="{StaticResource M3CardStyle}">
                         <VerticalStackLayout Spacing="8">
                             <Label Text="Position" Style="{StaticResource FieldLabelStyle}"/>
-                            <Picker Title="Choose a position"
+                            <Picker AutomationId="MoveMemberPositionPicker"
+                                    Title="Choose a position"
                                     ItemsSource="{Binding PositionOptions}"
                                     ItemDisplayBinding="{Binding Name, x:DataType=vm:AssignmentOption}"
                                     SelectedItem="{Binding SelectedPosition, Mode=TwoWay}"
                                     FontSize="18"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource Gray800}}"
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray100}}"/>
-                            <Label Text="{Binding PositionNote}"
+                            <Label AutomationId="MoveMemberPositionNote"
+                                   Text="{Binding PositionNote}"
                                    IsVisible="{Binding HasPositionNote}"
                                    FontSize="13"
                                    Style="{StaticResource SecondaryTextStyle}"/>
                             <VerticalStackLayout Spacing="4" IsVisible="{Binding HasPosition}">
                                 <Label Text="Rotation Date" Style="{StaticResource FieldLabelStyle}"/>
-                                <DatePicker Date="{Binding RotationDate, Mode=TwoWay}"
+                                <DatePicker AutomationId="MoveMemberRotationDatePicker"
+                                            Date="{Binding RotationDate, Mode=TwoWay}"
                                             Format="yyyy-MM-dd"
                                             MinimumDate="2020-01-01"
                                             MaximumDate="2040-12-31"
@@ -119,12 +127,14 @@
                 <Grid Grid.Column="1"
                       ColumnDefinitions="*,*"
                       ColumnSpacing="12">
-                    <Button Grid.Column="0"
+                    <Button AutomationId="MoveMemberCancelButton"
+                            Grid.Column="0"
                             Text="Cancel"
                             Command="{Binding CancelCommand}"
                             HorizontalOptions="Fill"
                             Style="{StaticResource M3SecondaryButtonStyle}"/>
-                    <Button Grid.Column="1"
+                    <Button AutomationId="MoveMemberMoveButton"
+                            Grid.Column="1"
                             Text="Move"
                             Command="{Binding SaveCommand}"
                             HorizontalOptions="Fill"

@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.AdminPage"
+    AutomationId="AdminPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:TheBleedingDeacons.Intergroup.Register.Controls"
@@ -45,6 +46,7 @@
                             ColumnSpacing="12"
                             VerticalOptions="Center">
                             <ActivityIndicator
+                                AutomationId="AdminStatusSpinner"
                                 Grid.Column="0"
                                 IsRunning="{Binding IsBusy}"
                                 IsVisible="{Binding IsBusy}"
@@ -52,6 +54,7 @@
                                 Color="{AppThemeBinding Light={StaticResource Primary},
                                                         Dark={StaticResource PrimaryDark}}" />
                             <Label
+                                AutomationId="AdminStatusMessage"
                                 Grid.Column="1"
                                 FontSize="14"
                                 LineBreakMode="WordWrap"
@@ -66,6 +69,7 @@
                                 an intergroup meeting has been committed to.
                             -->
                             <Button
+                                AutomationId="AdminSyncAgainButton"
                                 Grid.Column="2"
                                 Command="{Binding SyncAgainCommand}"
                                 IsVisible="{Binding IsSelectingMeeting}"
@@ -84,7 +88,7 @@
                     <VerticalStackLayout IsVisible="{Binding IsNotStarted}" Spacing="12">
 
                         <!--  Offline warning — visible only while disconnected; explains why the buttons below are disabled.  -->
-                        <Border IsVisible="{Binding IsOnline, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource WarningBannerStyle}">
+                        <Border AutomationId="AdminOfflineBanner" IsVisible="{Binding IsOnline, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource WarningBannerStyle}">
                             <Grid
                                 ColumnDefinitions="Auto,*"
                                 ColumnSpacing="12"
@@ -116,12 +120,14 @@
                             Text="Tap Load Unity to sync data from Unity, then pick today's intergroup meeting and tap Start Meeting." />
 
                         <Button
+                            AutomationId="AdminLoadUnityButton"
                             Command="{Binding LoadUnityCommand}"
                             IsVisible="{Binding HasSyncError, Converter={StaticResource InvertedBoolConverter}}"
                             Style="{StaticResource M3PrimaryButtonStyle}"
                             Text="Load Unity" />
 
                         <Button
+                            AutomationId="AdminRetrySyncButton"
                             Command="{Binding RetrySyncCommand}"
                             IsVisible="{Binding HasSyncError}"
                             Style="{StaticResource M3SecondaryButtonStyle}"
@@ -152,6 +158,7 @@
                         Spacing="16"
                         VerticalOptions="Center">
                         <Label
+                            AutomationId="AdminSyncProgressMessage"
                             Margin="0,40,0,0"
                             HorizontalOptions="Center"
                             Style="{StaticResource M3EmptyStateTitleStyle}"
@@ -172,11 +179,13 @@
                             IsVisible="{Binding IsProgressDeterminate}"
                             Spacing="6">
                             <ProgressBar
+                                AutomationId="AdminSyncProgressBar"
                                 HeightRequest="6"
                                 Progress="{Binding ProgressFraction}"
                                 ProgressColor="{AppThemeBinding Light={StaticResource Primary},
                                                                 Dark={StaticResource PrimaryDark}}" />
                             <Label
+                                AutomationId="AdminSyncProgressCount"
                                 FontSize="12"
                                 HorizontalOptions="Center"
                                 Style="{StaticResource SecondaryTextStyle}"
@@ -185,6 +194,7 @@
 
                         <!--  Indeterminate fallback — same spinner the page used to show.  -->
                         <ActivityIndicator
+                            AutomationId="AdminSyncSpinner"
                             HorizontalOptions="Center"
                             IsRunning="{Binding IsProgressDeterminate, Converter={StaticResource InvertedBoolConverter}}"
                             IsVisible="{Binding IsProgressDeterminate, Converter={StaticResource InvertedBoolConverter}}"
@@ -211,13 +221,14 @@
 
                         <Label Style="{StaticResource HeaderLabelStyle}" Text="Select Today's Meeting" />
 
-                        <CollectionView ItemsSource="{Binding Meetings}" SelectionMode="None">
+                        <CollectionView AutomationId="AdminMeetingList" ItemsSource="{Binding Meetings}" SelectionMode="None">
                             <CollectionView.EmptyView>
                                 <VerticalStackLayout Padding="24,40" VerticalOptions="Center">
                                     <Label Style="{StaticResource M3EmptyStateIconStyle}" Text="📅" />
                                     <Label Style="{StaticResource M3EmptyStateTitleStyle}" Text="No Intergroup Meetings Found" />
                                     <Label Style="{StaticResource M3EmptyStateSubtitleStyle}" Text="No meetings were found in the synced data. Check that intergroup meetings exist in Unity, then try again." />
                                     <Button
+                                        AutomationId="AdminMeetingListLoadUnityButton"
                                         Margin="0,20,0,0"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminViewModel}}, Path=LoadUnityCommand, x:DataType=vm:AdminViewModel}"
                                         Style="{StaticResource M3PrimaryButtonStyle}"
@@ -229,7 +240,7 @@
                             </CollectionView.ItemsLayout>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="vm:IntergroupMeetingRow">
-                                    <Border Padding="0" Style="{StaticResource M3ListItemCardStyle}">
+                                    <Border AutomationId="AdminMeetingRow" Padding="0" Style="{StaticResource M3ListItemCardStyle}">
                                         <Border.GestureRecognizers>
                                             <!--  Tapping the card body toggles selection — same code path as tapping the checkbox.  -->
                                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminViewModel}}, Path=ToggleSelectMeetingCommand, x:DataType=vm:AdminViewModel}" CommandParameter="{Binding .}" />
@@ -250,6 +261,7 @@
                                                 CheckedChanged behavior here.
                                             -->
                                             <CheckBox
+                                                AutomationId="AdminMeetingRowCheckBox"
                                                 Grid.Row="0"
                                                 Grid.RowSpan="2"
                                                 Grid.Column="0"
@@ -259,6 +271,7 @@
                                                                         Dark={StaticResource PrimaryDark}}" />
 
                                             <Label
+                                                AutomationId="AdminMeetingRowTitle"
                                                 Grid.Row="0"
                                                 Grid.Column="1"
                                                 Grid.ColumnSpan="2"
@@ -267,6 +280,7 @@
                                                 Text="{Binding Meeting.Title}" />
 
                                             <Label
+                                                AutomationId="AdminMeetingRowDate"
                                                 Grid.Row="1"
                                                 Grid.Column="1"
                                                 Style="{StaticResource ValueLabelStyle}"
@@ -305,6 +319,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource TextBody},
                                                                 Dark={StaticResource TextBodyDim}}" />
                                 <Label
+                                    AutomationId="AdminActiveMeetingTitle"
                                     FontAttributes="Bold"
                                     FontSize="16"
                                     IsVisible="{Binding ActiveMeetingTitle, Converter={toolkit:IsNotNullConverter}}"
@@ -312,6 +327,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource TextBody},
                                                                 Dark={StaticResource TextBodyDim}}" />
                                 <Label
+                                    AutomationId="AdminActiveMeetingDate"
                                     Style="{StaticResource ValueLabelStyle}"
                                     Text="{Binding ActiveMeetingDate}"
                                     TextColor="{AppThemeBinding Light={StaticResource TextBody},
@@ -326,6 +342,7 @@
                             Text="Registrations and member edits are being recorded locally. When you're done, tap Finish Meeting to push everything to Unity." />
 
                         <Button
+                            AutomationId="AdminFinishMeetingButton"
                             Command="{Binding FinishMeetingCommand}"
                             Style="{StaticResource M3PrimaryButtonStyle}"
                             Text="Finish Meeting" />
@@ -353,6 +370,7 @@
 
                         <VerticalStackLayout IsVisible="{Binding HasFinishSyncError, Converter={StaticResource InvertedBoolConverter}}" Spacing="16">
                             <Label
+                                AutomationId="AdminFinishProgressMessage"
                                 Margin="20,0"
                                 HorizontalOptions="Center"
                                 HorizontalTextAlignment="Center"
@@ -366,11 +384,13 @@
                                 IsVisible="{Binding IsProgressDeterminate}"
                                 Spacing="6">
                                 <ProgressBar
+                                    AutomationId="AdminFinishProgressBar"
                                     HeightRequest="6"
                                     Progress="{Binding ProgressFraction}"
                                     ProgressColor="{AppThemeBinding Light={StaticResource Primary},
                                                                     Dark={StaticResource PrimaryDark}}" />
                                 <Label
+                                    AutomationId="AdminFinishProgressCount"
                                     FontSize="12"
                                     HorizontalOptions="Center"
                                     Style="{StaticResource SecondaryTextStyle}"
@@ -378,6 +398,7 @@
                             </VerticalStackLayout>
 
                             <ActivityIndicator
+                                AutomationId="AdminFinishSpinner"
                                 HorizontalOptions="Center"
                                 IsRunning="{Binding IsProgressDeterminate, Converter={StaticResource InvertedBoolConverter}}"
                                 IsVisible="{Binding IsProgressDeterminate, Converter={StaticResource InvertedBoolConverter}}"
@@ -387,6 +408,7 @@
                         </VerticalStackLayout>
 
                         <Button
+                            AutomationId="AdminRetryFinishButton"
                             Command="{Binding RetryFinishCommand}"
                             IsVisible="{Binding HasFinishSyncError}"
                             Style="{StaticResource M3SecondaryButtonStyle}"
@@ -394,6 +416,7 @@
 
                         <!--  Only when all that is left is consent Unity refuses: see AdminViewModel.FinishAnyway.  -->
                         <Button
+                            AutomationId="AdminFinishAnywayButton"
                             Command="{Binding FinishAnywayCommand}"
                             IsVisible="{Binding CanFinishAnyway}"
                             Style="{StaticResource DangerButtonStyle}"
@@ -415,6 +438,7 @@
 
                         <Border Style="{StaticResource M3CardStyle}">
                             <Label
+                                AutomationId="AdminFinishSummary"
                                 FontSize="15"
                                 LineBreakMode="WordWrap"
                                 Text="{Binding FinishSummary}"
@@ -423,6 +447,7 @@
                         </Border>
 
                         <Button
+                            AutomationId="AdminPurgeDatabaseButton"
                             Command="{Binding PurgeDatabaseCommand}"
                             Style="{StaticResource DangerButtonStyle}"
                             Text="Purge Database" />
@@ -459,6 +484,7 @@
         -->
         <controls:PageScaffold.ActionBarBody>
             <Button
+                AutomationId="AdminStartMeetingButton"
                 Command="{Binding StartMeetingCommand}"
                 Style="{StaticResource M3PrimaryButtonStyle}"
                 Text="Start Meeting" />

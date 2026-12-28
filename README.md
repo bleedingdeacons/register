@@ -125,6 +125,24 @@ and Reqnroll skips them: the Yes button greying out, Freedom's sign-in
 through its callback, Reset Device deleting both logs. No test host can
 reach any of them.
 
+### Automation ids
+
+Every control a person can use has an `AutomationId`, for UI tests to find it
+by, and so do the labels a test needs to read. An id is the screen, then the
+control: `EditGroupSaveButton`. The screen itself has its own name as its id,
+so a test can wait for `EditGroupPage`. On Android the id is the view's
+`resource-id`, `<package>:id/EditGroupSaveButton`.
+
+- **A new control needs one.** `AutomationIdTests` in Register.Tests reads the
+  XAML and fails on a control without an id, or an id used twice.
+- **Rows in a list share their ids**, because a list reuses its rows and MAUI
+  throws when an id is set twice. Find the row by its text, then the button in it.
+- **The shared entries name their parts after themselves**: the text box in
+  `EditGroupNameEntry` is `EditGroupNameEntryInput`, and its buttons end in
+  `ClearButton`, `CloseButton` and `UndoButton`.
+- **Android's own dialogs have none.** The confirmations raised with
+  `DisplayAlertAsync` are found by their text.
+
 ## Settings from Freedom
 
 **Every credential and endpoint comes from the site, and from nowhere

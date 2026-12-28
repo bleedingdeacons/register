@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.EditPositionPage"
+    AutomationId="EditPositionPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:TheBleedingDeacons.Intergroup.Register.Controls"
@@ -54,6 +55,7 @@
                         <Grid IsVisible="{Binding HasActiveHolders}">
                             <CollectionView
                                 x:Name="DisplayedHoldersCollectionView"
+                                AutomationId="EditPositionHolderList"
                                 HeightRequest="500"
                                 HorizontalOptions="Center"
                                 ItemsSource="{Binding DisplayedHolders}"
@@ -113,6 +115,7 @@
                                                         ColumnSpacing="12"
                                                         IsVisible="{Binding IsPending, Converter={StaticResource InvertedBoolConverter}}">
                                                         <Button
+                                                            AutomationId="EditPositionHolderEditButton"
                                                             Grid.Column="0"
                                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PositionEditViewModel}}, Path=SelectMemberCommand, x:DataType=viewmodels:PositionEditViewModel}"
                                                             CommandParameter="{Binding Member}"
@@ -120,6 +123,7 @@
                                                             Style="{StaticResource M3SecondaryButtonStyle}"
                                                             Text="Edit" />
                                                         <Button
+                                                            AutomationId="EditPositionHolderRemoveButton"
                                                             Grid.Column="1"
                                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PositionEditViewModel}}, Path=RemoveMemberCommand, x:DataType=viewmodels:PositionEditViewModel}"
                                                             CommandParameter="{Binding Member}"
@@ -132,6 +136,7 @@
 
                                                     <!--  Pending-removal card actions: Undo  -->
                                                     <Button
+                                                        AutomationId="EditPositionHolderUndoButton"
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:PositionEditViewModel}}, Path=UndoRemoveMemberCommand, x:DataType=viewmodels:PositionEditViewModel}"
                                                         CommandParameter="{Binding Member}"
                                                         HeightRequest="44"
@@ -154,6 +159,7 @@
                             -->
                             <Button
                                 x:Name="DisplayedHoldersScrollLeftButton"
+                                AutomationId="EditPositionScrollLeftButton"
                                 Margin="8,0,0,0"
                                 Padding="0"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -171,6 +177,7 @@
                                 WidthRequest="44" />
                             <Button
                                 x:Name="DisplayedHoldersScrollRightButton"
+                                AutomationId="EditPositionScrollRightButton"
                                 Margin="0,0,8,0"
                                 Padding="0"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -195,6 +202,7 @@
                             normally managed centrally via the Unity API.
                         -->
                         <Button
+                            AutomationId="EditPositionAddButton"
                             Command="{Binding AddNewMemberCommand}"
                             HeightRequest="44"
                             HorizontalOptions="Center"
@@ -205,6 +213,7 @@
 
                         <!--  Empty state card  -->
                         <Border
+                            AutomationId="EditPositionEmptyState"
                             HorizontalOptions="Center"
                             IsVisible="{Binding HasActiveHolders, Converter={StaticResource InvertedBoolConverter}}"
                             MaximumWidthRequest="560"
@@ -269,6 +278,7 @@
                                 <Label Style="{StaticResource FieldLabelStyle}" Text="Name" />
                                 <controls:ClearableEntry
                                     x:Name="EditNameEntry"
+                                    AutomationId="EditPositionNameEntry"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -281,6 +291,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditPositionNameError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasNameError}"
@@ -292,6 +303,7 @@
                                 <Label Style="{StaticResource FieldLabelStyle}" Text="Mobile Phone" />
                                 <controls:ClearableEntry
                                     x:Name="EditPhoneEntry"
+                                    AutomationId="EditPositionPhoneEntry"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -305,6 +317,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditPositionPhoneError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasPhoneError}"
@@ -316,6 +329,7 @@
                                 <Label Style="{StaticResource FieldLabelStyle}" Text="Personal Email" />
                                 <controls:ClearableEntry
                                     x:Name="EditEmailEntry"
+                                    AutomationId="EditPositionEmailEntry"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -329,6 +343,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditPositionEmailError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasEmailError}"
@@ -347,6 +362,7 @@
                                                                 Dark={StaticResource Gray400}}" />
                                 <DatePicker
                                     x:Name="EditRotationDatePicker"
+                                    AutomationId="EditPositionRotationDatePicker"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -358,6 +374,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditPositionRotationDateError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasRotationDateError}"
@@ -391,12 +408,14 @@
                     ColumnSpacing="12"
                     IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}">
                     <Button
+                        AutomationId="EditPositionCancelPageButton"
                         Grid.Column="0"
                         Command="{Binding CancelPageCommand}"
                         HorizontalOptions="Fill"
                         Style="{StaticResource M3SecondaryButtonStyle}"
                         Text="Cancel" />
                     <Button
+                        AutomationId="EditPositionOkButton"
                         Grid.Column="1"
                         Command="{Binding DoneCommand}"
                         HorizontalOptions="Fill"
@@ -411,12 +430,14 @@
                     ColumnSpacing="12"
                     IsVisible="{Binding IsEditing}">
                     <Button
+                        AutomationId="EditPositionCancelEditButton"
                         Grid.Column="0"
                         Command="{Binding CancelEditCommand}"
                         HorizontalOptions="Fill"
                         Style="{StaticResource M3SecondaryButtonStyle}"
                         Text="Cancel" />
                     <Button
+                        AutomationId="EditPositionSaveButton"
                         Grid.Column="1"
                         Command="{Binding SaveMemberCommand}"
                         HorizontalOptions="Fill"
