@@ -100,21 +100,15 @@ public partial class PositionEditViewModel : BaseViewModel
 	private string? editEmail;
 
 	/// <summary>
-	/// The rotation date for the position holder. Required when creating a new holder.
-	/// Bound to a DatePicker on the form.
+	/// The rotation date for the position holder, and required to save one.
+	/// Null until it is chosen, which leaves the DatePicker blank: a picker
+	/// already showing today says nothing when today is what the user accepts.
 	/// </summary>
 	[ObservableProperty]
-	private DateTime editRotationDate = DateTime.Today;
+	[NotifyPropertyChangedFor(nameof(RotationDateSelected))]
+	private DateTime? editRotationDate;
 
-	/// <summary>
-	/// Tracks whether the user has explicitly chosen a rotation date.
-	/// The DatePicker always has a value, so we need a separate flag to
-	/// know if the user has interacted with it vs. just seeing the default.
-	/// Set to <c>true</c> when loading an existing member's date or when
-	/// the user changes the picker.
-	/// </summary>
-	[ObservableProperty]
-	private bool rotationDateSelected;
+	public bool RotationDateSelected => EditRotationDate is not null;
 
 	[ObservableProperty]
 	private bool isLoading;
@@ -135,6 +129,7 @@ public partial class PositionEditViewModel : BaseViewModel
 	private string saveButtonText = "Save";
 
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasDisplayedHolders))]
 	private bool hasActiveHolders;
 
 	[ObservableProperty]
@@ -144,7 +139,14 @@ public partial class PositionEditViewModel : BaseViewModel
 	/// True when there are pending removals that have not been committed.
 	/// </summary>
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasDisplayedHolders))]
 	private bool hasPendingRemovals;
+
+	/// <summary>
+	/// True while there is a card to show. One staged for removal counts, or
+	/// removing the only holder would hide the Undo on its card.
+	/// </summary>
+	public bool HasDisplayedHolders => DisplayedHolders.Count > 0;
 
 	/// <summary>
 	/// True when the page has any uncommitted work (removals, new holders, edits).
@@ -322,9 +324,8 @@ public partial class PositionEditViewModel : BaseViewModel
 		ValidateForm();
 	}
 
-	partial void OnEditRotationDateChanged(DateTime value)
+	partial void OnEditRotationDateChanged(DateTime? value)
 	{
-		RotationDateSelected = true;
 		ValidateRotationDate();
 		CheckForUnsavedChanges();
 		ValidateForm();
@@ -372,16 +373,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		EditEmail = member.PersonalEmail;
 
 		// Parse the stored rotation string back to a DateTime for the DatePicker
-		if (DateTime.TryParse(member.IntergroupPositionRotation, out var parsed))
-		{
-			EditRotationDate = parsed;
-			RotationDateSelected = true;
-		}
-		else
-		{
-			EditRotationDate = DateTime.Today;
-			RotationDateSelected = false;
-		}
+		EditRotationDate = DateTime.TryParse(member.IntergroupPositionRotation, out var parsed) ? parsed : null;
 
 		HasUnsavedChanges = false;
 		ClearAllErrors();
@@ -404,8 +396,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		EditName = string.Empty;
 		EditPhone = string.Empty;
 		EditEmail = string.Empty;
-		EditRotationDate = DateTime.Today;
-		RotationDateSelected = false;
+		EditRotationDate = null;
 
 		HasUnsavedChanges = false;
 		ClearAllErrors();
@@ -420,7 +411,7 @@ public partial class PositionEditViewModel : BaseViewModel
 	[RelayCommand]
 	private async Task SaveMember()
 	{
-		if (!IsFormValid)
+		if (!IsFormValid || EditRotationDate is not { } rotation)
 		{
 			ValidateName();
 			ValidatePhone();
@@ -444,7 +435,7 @@ public partial class PositionEditViewModel : BaseViewModel
 
 			if (IsCreatingNew)
 			{
-				var newMember = await _memberEditor.AddHolderAsync(_position.Id, details, EditRotationDate);
+				var newMember = await _memberEditor.AddHolderAsync(_position.Id, details, rotation);
 
 				// Add to the position's in-memory collection and our observable list.
 				// New holders are inserted before any pending-removal cards so the
@@ -457,7 +448,7 @@ public partial class PositionEditViewModel : BaseViewModel
 			}
 			else if (SelectedMember != null && SelectedMember.Id != 0)
 			{
-				var saved = await _memberEditor.UpdateAsync(SelectedMember.Id, details, EditRotationDate);
+				var saved = await _memberEditor.UpdateAsync(SelectedMember.Id, details, rotation);
 				if (saved != null)
 				{
 					// Reflect changes in the in-memory object
@@ -889,7 +880,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		HasUnsavedChanges = SelectedMember.AnonymousName != EditName?.Trim() ||
 							SelectedMember.MobileNumber != EditPhone?.Trim() ||
 							SelectedMember.PersonalEmail != EditEmail?.Trim() ||
-							existingRotation?.Date != EditRotationDate.Date;
+							existingRotation?.Date != EditRotationDate?.Date;
 	}
 
 	private void ClearAllErrors()

@@ -52,7 +52,7 @@
                             event, so they only appear when scrolling is possible
                             in that direction.
                         -->
-                        <Grid IsVisible="{Binding HasActiveMembers}">
+                        <Grid IsVisible="{Binding HasDisplayedMembers}">
                             <CollectionView
                                 x:Name="DisplayedMembersCollectionView"
                                 AutomationId="EditGroupMemberList"
@@ -213,7 +213,7 @@
                         <Border
                             AutomationId="EditGroupEmptyState"
                             HorizontalOptions="Center"
-                            IsVisible="{Binding HasActiveMembers, Converter={StaticResource InvertedBoolConverter}}"
+                            IsVisible="{Binding HasDisplayedMembers, Converter={StaticResource InvertedBoolConverter}}"
                             MaximumWidthRequest="560"
                             Style="{StaticResource M3CardStyle}"
                             WidthRequest="560">

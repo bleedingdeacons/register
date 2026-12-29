@@ -126,6 +126,7 @@ public partial class EditGroupViewModel : BaseViewModel
 	private string saveButtonText = "Save";
 
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasDisplayedMembers))]
 	private bool hasActiveMembers;
 
 	[ObservableProperty]
@@ -135,7 +136,14 @@ public partial class EditGroupViewModel : BaseViewModel
 	/// True when there are pending removals that have not been committed.
 	/// </summary>
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasDisplayedMembers))]
 	private bool hasPendingRemovals;
+
+	/// <summary>
+	/// True while there is a card to show. One staged for removal counts, or
+	/// removing the only GSR would hide the Undo on its card.
+	/// </summary>
+	public bool HasDisplayedMembers => DisplayedMembers.Count > 0;
 
 	/// <summary>
 	/// True when the page has any uncommitted work (removals, new members, edits).
