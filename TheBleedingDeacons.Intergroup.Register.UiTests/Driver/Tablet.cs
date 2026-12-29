@@ -200,12 +200,11 @@ public sealed class Tablet(Adb adb)
 		Wait($"\"{id}\" to be {(on ? "on" : "off")}", s => s.ById(id).FirstOrDefault(n => n.Checked == on));
 	}
 
-	/// <summary>Open a date field and choose a day of the month the calendar opens on.</summary>
-	public void ChooseDay(string id, int day)
+	/// <summary>Open a date field and accept the day the calendar opens on.</summary>
+	public void AcceptDay(string id)
 	{
 		ScrollTo(id);
 		Tap(id);
-		TapText(Pixels(day));
 		Press(Wait("the calendar's OK", s => s.Find("button1")));
 	}
 
@@ -245,10 +244,23 @@ public sealed class Tablet(Adb adb)
 	private void Swipe(int x, int fromY, int toY) =>
 		adb.Shell("input", "swipe", Pixels(x), Pixels(fromY), Pixels(x), Pixels(toY), "400");
 
+	/// <summary>
+	/// Put the keyboard away. Android counts it as shown from when it is asked
+	/// for, and a Back pressed before its window is up leaves the page instead.
+	/// </summary>
 	private void HideKeyboard()
 	{
-		if (adb.Shell("dumpsys", "input_method").Contains("mInputShown=true", StringComparison.Ordinal))
-			Back();
+		for (var clock = Stopwatch.StartNew(); adb.Shell("dumpsys", "input_method").Contains("mInputShown=true", StringComparison.Ordinal);)
+		{
+			if (adb.Shell("dumpsys", "window", "InputMethod").Contains("isVisible=true", StringComparison.Ordinal))
+			{
+				Back();
+				return;
+			}
+
+			if (clock.Elapsed > Patience)
+				throw new TimeoutException("Android said the keyboard was up, but its window never appeared.");
+		}
 	}
 
 	/// <summary>For <c>input text</c>: %s is its space, and the device's own shell reads the quotes.</summary>

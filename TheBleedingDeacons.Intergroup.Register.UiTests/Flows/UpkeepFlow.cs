@@ -77,8 +77,8 @@ public sealed class UpkeepFlow : UiTest
 		Tablet.ScrollTo("DiagnosticDumpStatusMessage");
 		var saved = Tablet.SeeText("DiagnosticDumpStatusMessage", "Backup completed successfully!");
 		var backup = Tablet.Exports().Except(before).ShouldHaveSingleItem();
-		// Android may add an ending of its own: "unity.db" is saved as "unity.db.sqlite".
-		backup.ShouldStartWith(saved.Split('/')[^1]);
+		// Android may add an ending of its own, and the message has to name the file it made.
+		saved.ShouldEndWith("/" + backup);
 		Tablet.CollectExport(backup).ShouldBeGreaterThan(0);
 
 		Tablet.Tap("DiagnosticDumpExportLogsButton");

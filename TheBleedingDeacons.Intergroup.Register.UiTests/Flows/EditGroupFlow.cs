@@ -81,6 +81,21 @@ public sealed class EditGroupFlow : UiTest
 	}
 
 	[Fact]
+	public void Removing_the_only_GSR_can_be_undone()
+	{
+		StartMeeting();
+		EditGroup(Riverside);
+
+		Tablet.TapBeside(Jo, "EditGroupMemberRemoveButton");
+		Tablet.TapBeside(Jo, "EditGroupMemberUndoButton");
+		Tablet.See("EditGroupMemberRemoveButton");
+		Tablet.Tap("EditGroupFinishedButton");
+
+		Tablet.See("VerifyGroupPage");
+		Tablet.SeeText(Jo);
+	}
+
+	[Fact]
 	public void The_form_says_what_is_wrong_and_will_not_save_it()
 	{
 		StartMeeting();
@@ -102,7 +117,7 @@ public sealed class EditGroupFlow : UiTest
 		Tablet.SeeEnabled("EditGroupSaveButton", enabled: true);
 	}
 
-	/// <summary>To the list of a group's GSRs, for a group with more than one.</summary>
+	/// <summary>To the list of a group's GSRs.</summary>
 	private void EditGroup(string name)
 	{
 		OpenGroup(name);
