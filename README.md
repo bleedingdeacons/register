@@ -159,7 +159,7 @@ Utils\ui-tests.ps1 -Serial (Utils\tablet-emulator.ps1)   # no tablet to hand
 ```
 
 `tablet-emulator.ps1` makes and starts an emulator shaped like the meeting
-tablet, a Lenovo Tab M11 (TB330FU): 1200 x 1920, held sideways, 4 GB, Android
+tablet, a Lenovo Tab M11 (TB330FU): 1920 x 1200, always landscape, 4 GB, Android
 15. Its 240 dpi is an assumption, because Lenovo does not publish the figure;
 `-Like <serial>` copies the screen of a real one instead. It says what to install
 the first time. `-MemoryMb 3072` is enough on a PC short of memory. It is no

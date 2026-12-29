@@ -33,9 +33,10 @@ $ErrorActionPreference = 'Stop'
 $name = 'Register_TB330FU'
 $image = 'system-images;android-35;google_apis_tablet;x86_64'
 
-# Lenovo's figures for the panel, which is upright by nature like the real one.
-# It does not publish the density: 240 is an assumption until -Like reads a real tablet's.
-$width, $height, $density = 1200, 1920, 240
+# Lenovo's figures for the panel, turned on its side. The real one is upright by nature and
+# used sideways; this one has no upright, so it is landscape however it is started.
+# Lenovo does not publish the density: 240 is an assumption until -Like reads a real tablet's.
+$width, $height, $density = 1920, 1200, 240
 
 $sdk = $env:ANDROID_HOME
 if (-not $sdk) { throw 'Set ANDROID_HOME to the Android SDK.' }
@@ -71,7 +72,7 @@ if ($Recreate -or $Like -or -not (Test-Path $config)) {
 	if ($Like) {
 		$screen = (adb -s $Like shell 'wm size; wm density') -join "`n"
 		if ($screen -notmatch 'Physical size: (\d+)x(\d+)') { throw "Could not read the screen of ${Like}: $screen" }
-		$width, $height = $Matches[1], $Matches[2]
+		$height, $width = [int]$Matches[1], [int]$Matches[2] | Sort-Object
 		if ($screen -notmatch 'Physical density: (\d+)') { throw "Could not read the density of ${Like}: $screen" }
 		$density = $Matches[1]
 	}
@@ -119,8 +120,19 @@ adb -s $serial shell locksettings set-disabled true | Out-Null
 adb -s $serial shell input keyevent KEYCODE_MENU | Out-Null
 # Android's own "Viewing full screen" tip would cover the app the first time it opens.
 adb -s $serial shell settings put secure immersive_mode_confirmations confirmed | Out-Null
-# On its side, as it is at a meeting. Google's tablet image would rather squeeze a landscape app into a band.
+# Google's tablet image would rather squeeze an app into a band than turn for it.
 adb -s $serial shell wm set-ignore-orientation-request false | Out-Null
-adb -s $serial shell wm user-rotation lock 1 | Out-Null
+# Stay landscape when the emulator's own rotate button is pressed. A new tablet can
+# undo this while it settles in, so it has to hold for five looks running.
+$held = 0
+for ($look = 0; $look -lt 30 -and $held -lt 5; $look++) {
+	if ((adb -s $serial shell wm user-rotation) -eq 'lock 0') { $held++ }
+	else {
+		$held = 0
+		adb -s $serial shell wm user-rotation lock 0 | Out-Null
+	}
+	Start-Sleep -Seconds 1
+}
+if ($held -lt 5) { throw "$serial would not stay in landscape." }
 Write-Host "${serial}: $((adb -s $serial shell 'wm size; wm density; getprop ro.build.version.release') -join ', ')"
 $serial
