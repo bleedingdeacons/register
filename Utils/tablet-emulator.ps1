@@ -41,17 +41,19 @@ $sdk = $env:ANDROID_HOME
 if (-not $sdk) { throw 'Set ANDROID_HOME to the Android SDK.' }
 $emulator = Join-Path $sdk 'emulator\emulator.exe'
 $tools = Join-Path $sdk 'cmdline-tools\latest\bin'
+# An updated JDK leaves JAVA_HOME naming the folder it replaced, and Google's tools then refuse to start.
+if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
+	$jdk = Get-ChildItem "$env:ProgramFiles\Android\openjdk" -Directory -ErrorAction SilentlyContinue | Select-Object -Last 1
+	if (-not $jdk) { throw 'JAVA_HOME names no Java, and Visual Studio has not installed one.' }
+	$env:JAVA_HOME = $jdk.FullName
+}
+
 $missing = @(
 	if (-not (Test-Path $emulator)) { 'emulator' }
 	if (-not (Test-Path (Join-Path $sdk ($image -replace ';', '\')))) { $image }
 )
 if ($missing) {
-	throw "Not installed: $($missing -join ', '). As administrator, run: & '$tools\sdkmanager.bat' $(($missing | ForEach-Object { "'$_'" }) -join ' ')"
-}
-
-if (-not $env:JAVA_HOME) {
-	$jdk = Get-ChildItem "$env:ProgramFiles\Android\openjdk" -Directory -ErrorAction SilentlyContinue | Select-Object -Last 1
-	if ($jdk) { $env:JAVA_HOME = $jdk.FullName }
+	throw "Not installed: $($missing -join ', '). As administrator, run: `$env:JAVA_HOME = '$env:JAVA_HOME'; & '$tools\sdkmanager.bat' $(($missing | ForEach-Object { "'$_'" }) -join ' ')"
 }
 
 $serial = "emulator-$Port"
