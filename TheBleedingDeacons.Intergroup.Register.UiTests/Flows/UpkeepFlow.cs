@@ -77,14 +77,13 @@ public sealed class UpkeepFlow : UiTest
 		Tablet.ScrollTo("DiagnosticDumpStatusMessage");
 		var saved = Tablet.SeeText("DiagnosticDumpStatusMessage", "Backup completed successfully!");
 		var backup = Tablet.Exports().Except(before).ShouldHaveSingleItem();
-		saved.ShouldEndWith(backup);
+		// Android may add an ending of its own: "unity.db" is saved as "unity.db.sqlite".
+		backup.ShouldStartWith(saved.Split('/')[^1]);
 		Tablet.CollectExport(backup).ShouldBeGreaterThan(0);
 
 		Tablet.Tap("DiagnosticDumpExportLogsButton");
 		Tablet.SeeText("DiagnosticDumpStatusMessage", "Exported");
-		var logs = Tablet.Exports().Except(before).ToList();
-		logs.ShouldNotBeEmpty();
-		foreach (var log in logs)
-			Tablet.CollectExport(log).ShouldBeGreaterThan(0);
+		// Together, because the note of what has been sent is empty until something has.
+		Tablet.Exports().Except(before).ToList().Sum(Tablet.CollectExport).ShouldBeGreaterThan(0);
 	}
 }

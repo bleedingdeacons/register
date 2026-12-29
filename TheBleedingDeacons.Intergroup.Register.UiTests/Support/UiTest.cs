@@ -134,7 +134,8 @@ public abstract class UiTest : IDisposable
 	/// <summary>Tap Finish Meeting and confirm, for a test that expects it to fail.</summary>
 	protected void ConfirmFinish()
 	{
-		Tablet.Tap("MainAdminButton");
+		// The main page has a button for this page only until a meeting starts.
+		OpenFromMenu("Administration");
 		Tablet.Tap("AdminFinishMeetingButton");
 		Tablet.SeeText("All registrations and member changes will be pushed to Unity.");
 		Tablet.TapText("Yes, Finish");

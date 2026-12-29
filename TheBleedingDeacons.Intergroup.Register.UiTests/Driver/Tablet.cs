@@ -162,7 +162,9 @@ public sealed class Tablet(Adb adb)
 	/// <summary>Type into a field, replacing what was there, and put the keyboard away.</summary>
 	public void Type(string id, string text)
 	{
-		var input = id + "Input";
+		// Register's own entry control names the box inside it; a plain one is the box.
+		var input = Wait($"the box \"{id}\"", s =>
+			s.Find(id + "Input")?.Id ?? (s.Find(id) is { ClassName: "android.widget.EditText" } ? id : null));
 		Tap(input);
 
 		var before = See(input).Text;
@@ -198,11 +200,12 @@ public sealed class Tablet(Adb adb)
 		Wait($"\"{id}\" to be {(on ? "on" : "off")}", s => s.ById(id).FirstOrDefault(n => n.Checked == on));
 	}
 
-	/// <summary>Open a date field and take the day the calendar opens on.</summary>
-	public void AcceptDate(string id)
+	/// <summary>Open a date field and choose a day of the month the calendar opens on.</summary>
+	public void ChooseDay(string id, int day)
 	{
 		ScrollTo(id);
 		Tap(id);
+		TapText(Pixels(day));
 		Press(Wait("the calendar's OK", s => s.Find("button1")));
 	}
 

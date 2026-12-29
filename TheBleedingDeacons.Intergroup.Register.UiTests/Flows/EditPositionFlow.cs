@@ -1,3 +1,4 @@
+using System.Globalization;
 using TheBleedingDeacons.Intergroup.Register.UiTests.Support;
 using static TheBleedingDeacons.Intergroup.Register.UiTests.Support.SampleIntergroup;
 
@@ -55,7 +56,9 @@ public sealed class EditPositionFlow : UiTest
 		Tablet.Type("EditPositionNameEntry", "Pat N");
 		Tablet.Type("EditPositionPhoneEntry", NewPhone);
 		Tablet.Type("EditPositionEmailEntry", "pat@example.org");
-		Tablet.AcceptDate("EditPositionRotationDatePicker");
+		// Not today: the app does not count accepting the day it already shows.
+		var day = DateTime.Today.Day == 15 ? 16 : 15;
+		Tablet.ChooseDay("EditPositionRotationDatePicker", day);
 		Tablet.Tap("EditPositionSaveButton");
 		Tablet.Tap("EditPositionOkButton");
 		Tablet.See("VerifyPositionPage");
@@ -66,7 +69,7 @@ public sealed class EditPositionFlow : UiTest
 		var created = Sent("/members/create");
 		created.Str("anonymous_name").ShouldBe("Pat N");
 		created.Int("intergroup_position_id").ShouldBe(ArchivistId);
-		created.Str("intergroup_position_rotation").ShouldNotBeNullOrEmpty();
+		created.Str("intergroup_position_rotation").ShouldBe(DateTime.Today.ToString("yyyy-MM-", CultureInfo.InvariantCulture) + day);
 	}
 
 	private void EditPosition(string longName)

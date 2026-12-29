@@ -16,6 +16,8 @@ public sealed class SettingsFlow : UiTest
 		Tablet.Set("SettingsButtonSoundSwitch", on: !IsOn("SettingsButtonSoundSwitch", out var sound));
 		Tablet.ScrollTo("SettingsSaveDeviceLabelButton");
 		Tablet.Type("SettingsDeviceLabelEntry", "Front Desk");
+		// The page moves as the keyboard goes, so bring what is below the button into sight.
+		Tablet.ScrollTo("SettingsDebugLoggingSwitch");
 		Tablet.Tap("SettingsSaveDeviceLabelButton");
 		Tablet.See("SettingsDeviceLabelStatus");
 
