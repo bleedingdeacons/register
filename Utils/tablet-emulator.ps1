@@ -76,7 +76,9 @@ if ($Recreate -or $Like -or -not (Test-Path $config)) {
 		$density = $Matches[1]
 	}
 
-	'no' | & "$tools\avdmanager.bat" create avd --force --name $name --package $image | Out-Null
+	# cmd gives the answer: Windows PowerShell can put a byte-order mark before it, which avdmanager refuses.
+	$env:REGISTER_AVDMANAGER = "$tools\avdmanager.bat"
+	cmd /c "echo no| ""%REGISTER_AVDMANAGER%"" create avd --force --name $name --package ""$image""" | Out-Null
 	if ($LASTEXITCODE -ne 0) { throw 'Creating the virtual tablet failed.' }
 
 	$settings = [ordered]@{
@@ -102,14 +104,23 @@ if ($Recreate -or $Like -or -not (Test-Path $config)) {
 # No snapshot: every start is a clean boot, so one run cannot inherit another's trouble.
 $process = Start-Process $emulator -PassThru -ArgumentList '-avd', $name, '-port', $Port, '-no-snapshot', '-no-boot-anim', '-memory', $MemoryMb
 $deadline = (Get-Date).AddMinutes(5)
+# Until Android answers, adb complains, and Windows PowerShell would take a hidden complaint for a failure.
+$ErrorActionPreference = 'Continue'
 while ((adb -s $serial shell getprop sys.boot_completed 2>$null) -ne '1') {
 	if ($process.HasExited) { throw "The emulator stopped ($($process.ExitCode)). Run & '$emulator' -accel-check to see whether it can run here." }
 	if ((Get-Date) -gt $deadline) { throw "$serial had not finished starting after five minutes." }
 	Start-Sleep -Seconds 2
 }
 
+$ErrorActionPreference = 'Stop'
+
 # It is nobody's tablet, so it has no lock screen to be stopped by.
 adb -s $serial shell locksettings set-disabled true | Out-Null
 adb -s $serial shell input keyevent KEYCODE_MENU | Out-Null
+# Android's own "Viewing full screen" tip would cover the app the first time it opens.
+adb -s $serial shell settings put secure immersive_mode_confirmations confirmed | Out-Null
+# On its side, as it is at a meeting. Google's tablet image would rather squeeze a landscape app into a band.
+adb -s $serial shell wm set-ignore-orientation-request false | Out-Null
+adb -s $serial shell wm user-rotation lock 1 | Out-Null
 Write-Host "${serial}: $((adb -s $serial shell 'wm size; wm density; getprop ro.build.version.release') -join ', ')"
 $serial
