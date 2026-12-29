@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		UI tests: they drive the real app on an Android device, over adb, against
+		a stand-in Unity running in this process. See README.md, "UI tests", and
+		Utils/ui-tests.ps1, which builds, installs and runs them.
+
+		They take over a device's screen, so they run only when
+		REGISTER_UITEST_SERIAL names one, and are skipped everywhere else. The
+		tests of the harness itself (Driver and Support) always run.
+
+		adb and nothing else: no Appium, no server on the device and no package
+		to keep up with. Controls are found by the AutomationIds in the XAML.
+	-->
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<RootNamespace>TheBleedingDeacons.Intergroup.Register.UiTests</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<OutputType>Exe</OutputType>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+		<!-- Test project: exempt from the strict analyzer gate, as Register.Tests is. -->
+		<RunAnalyzers>false</RunAnalyzers>
+		<!-- Switches on the linked UiTestSettings.cs, as the app's UI-test build does. -->
+		<DefineConstants>$(DefineConstants);REGISTER_UITESTS</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Shouldly" Version="4.3.0" />
+		<PackageReference Include="xunit.v3" Version="4.0.2" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+		<Using Include="Shouldly" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The settings the app was built with, and the specs' own Unity. -->
+		<Compile Include="..\TheBleedingDeacons.Intergroup.Register\Support\UiTestSettings.cs" Link="Support\UiTestSettings.cs" />
+		<Compile Include="..\TheBleedingDeacons.Intergroup.Register.Specs\Support\FakeUnity.cs" Link="Support\FakeUnity.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\TheBleedingDeacons.Intergroup.Register.Core\TheBleedingDeacons.Intergroup.Register.Core.csproj" />
+	</ItemGroup>
+
+</Project>

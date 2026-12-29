@@ -115,7 +115,12 @@ public static class MauiProgram
 
 		// Freedom: the tablet's settings from the site instead of the build,
 		// when this build names a Freedom site. See FreedomStartup.
+		// A UI-test build never signs in to a site; see UiTestSettings.
+#if REGISTER_UITESTS && ANDROID
+		UiTestMode.Prepare();
+#else
 		FreedomStartup.Register(builder);
+#endif
 
 		// A click on every registration-workflow button, on the media stream.
 		// See ClickSound for why not Android's own click.
@@ -123,8 +128,12 @@ public static class MauiProgram
 
 		// Add configuration service. Given the Freedom client when there is
 		// one, so a value Freedom holds is laid over the tablet's own.
+#if REGISTER_UITESTS && ANDROID
+		builder.Services.AddSettings(_ => new ConfigurationService(UiTestMode.Setting));
+#else
 		builder.Services.AddSettings(sp =>
 			new ConfigurationService(sp.GetService<TheBleedingDeacons.Freedom.Client.FreedomClient>()));
+#endif
 
 		// Both logs in the one directory; see EventLogDirectory for where and why.
 		var eventLogDirectory = EventLogDirectory.Resolve();
@@ -191,7 +200,12 @@ public static class MauiProgram
 					"UnityRestSharp factory — BaseUrl: {BaseUrl}, ApiKey: {ApiKeyStatus}",
 					config.BaseUrl,
 					string.IsNullOrEmpty(config.ApiKey) ? "(not set)" : "***");
+#if REGISTER_UITESTS
+				// The stand-in Unity is plain HTTP on this tablet's own loopback.
+				return new UnityRestSharp(config.BaseUrl, config.ApiKey, platformClient, logger: logger, allowInsecureBaseUrl: true);
+#else
 				return new UnityRestSharp(config.BaseUrl, config.ApiKey, platformClient, logger: logger);
+#endif
 			};
 		});
 		builder.Services.AddSingleton<Func<Task<IUnityReader>>>(sp =>

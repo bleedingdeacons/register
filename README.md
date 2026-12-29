@@ -143,6 +143,31 @@ so a test can wait for `EditGroupPage`. On Android the id is the view's
 - **Android's own dialogs have none.** The confirmations raised with
   `DisplayAlertAsync` are found by their text.
 
+### UI tests
+
+`TheBleedingDeacons.Intergroup.Register.UiTests` drives the real app on an
+Android device: registering, editing GSRs and position holders, moving a
+member, loading, starting, finishing and purging a meeting, and the settings
+and email pages. Each test starts from a newly wiped app and an invented
+intergroup, and most end by checking what reached Unity.
+
+```powershell
+Utils\ui-tests.ps1 -Serial <from "adb devices">
+```
+
+- **It installs an app of its own**, "Register UI Tests", built with
+  `-p:RegisterUiTests=true`. It sits beside the device's Register and never
+  touches it. That build has made-up settings and the screen code off, so the
+  build refuses to be a Release.
+- **Unity is a stand-in on the PC**: the specs' FakeUnity on a port, which the
+  device reaches through `adb reverse`. No site is contacted and no email can
+  be sent.
+- **They need a device, so CI does not run them.** Without
+  `REGISTER_UITEST_SERIAL` they are skipped, and only the tests of the harness
+  itself run. The device must be unlocked and online, and is in use until they finish.
+- **Three of the `@manual` scenarios are covered here in full**: the stand-in's
+  name, the consent popup and Reset Device. Two more are covered in part.
+
 ## Settings from Freedom
 
 **Every credential and endpoint comes from the site, and from nowhere
