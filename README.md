@@ -150,20 +150,18 @@ Android device: registering, editing GSRs and position holders, moving a
 member, the Registrations page, loading, starting, finishing and purging a
 meeting, and the settings, email and diagnostics pages. Each test starts from a
 newly wiped app and an invented intergroup, and most end by checking what
-reached Unity. All 42 take about 50 minutes on the emulator; `-Flow AdminFlow`
+reached Unity. All 44 take about 50 minutes on the emulator; `-Flow AdminFlow`
 runs one group of them.
 
 ```powershell
 Utils\ui-tests.ps1 -Serial <from "adb devices">
-Utils\ui-tests.ps1 -Serial (Utils\tablet-emulator.ps1)   # no tablet to hand
+Utils\ui-tests.ps1 -Serial (C:\Data\dev\.claude\scripts\emulator.ps1)   # no tablet to hand
 ```
 
-`tablet-emulator.ps1` makes and starts an emulator shaped like the meeting
-tablet, a Lenovo Tab M11 (TB330FU): 1920 x 1200, always landscape, 4 GB, Android
-15. Its 240 dpi is an assumption, because Lenovo does not publish the figure;
-`-Like <serial>` copies the screen of a real one instead. It says what to install
-the first time. `-MemoryMb 3072` is enough on a PC short of memory. It is no
-stand-in for the tablet's speed, or for Lenovo's own Android.
+`emulator.ps1` is in the claude-dev repo, with the tablet's settings beside it. It
+makes and starts an emulator shaped like the meeting tablet, a Lenovo Tab M11
+(TB330FU): 1920 x 1200, always landscape, Android 15. It is no stand-in for the
+tablet's speed, or for Lenovo's own Android.
 
 - **It installs an app of its own**, "Register UI Tests", built with
   `-p:RegisterUiTests=true`. It sits beside the device's Register and never
