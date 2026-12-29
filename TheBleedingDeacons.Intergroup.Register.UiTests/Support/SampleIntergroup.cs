@@ -98,7 +98,8 @@ public static class SampleIntergroup
 		server.Unity.IntergroupMeetings.Add(new IntergroupMeeting { Id = MeetingId, Title = MeetingTitle, Date = "2027-01-14" });
 	}
 
-	private static Group Group(int id, string name) => new()
+	/// <summary>A group that meets once a week, on <see cref="Day"/>.</summary>
+	public static Group Group(int id, string name, bool online = false) => new()
 	{
 		Id = id,
 		Title = name,
@@ -106,11 +107,12 @@ public static class SampleIntergroup
 		MeetingIds = [id + 100],
 		Meetings =
 		[
-			new Meeting { Id = id + 100, Name = name, Day = 4, DayOfWeek = Day, Time = "19:30", State = "publish", IsOnline = false },
+			new Meeting { Id = id + 100, Name = name, Day = 4, DayOfWeek = Day, Time = "19:30", State = "publish", IsOnline = online },
 		],
 	};
 
-	private static Member Member(int id, string name, int? group = null, int? position = null, string accepted = PolicyVersion) => new()
+	/// <summary>Someone who has accepted a version of the policy, this one unless told otherwise.</summary>
+	public static Member Member(int id, string name, int? group = null, int? position = null, string accepted = PolicyVersion) => new()
 	{
 		Id = id,
 		AnonymousName = name,

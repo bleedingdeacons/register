@@ -45,6 +45,30 @@ public sealed class Tablet(Adb adb)
 	/// <summary>Whether the app keeps a file, by its path under its own private folder.</summary>
 	public bool HasFile(string path) => adb.Try("shell", "run-as", App, "test", "-s", path).ExitCode == 0;
 
+	/// <summary>The files in Download/Intergroup Register, the real app's among them.</summary>
+	public IReadOnlyList<string> Exports()
+	{
+		var (exitCode, output) = adb.Try("shell", "ls", "-1", "'/sdcard/Download/Intergroup Register'");
+		return exitCode == 0
+			? output.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+			: [];
+	}
+
+	/// <summary>
+	/// Take back one file a test exported to Download/Intergroup Register, and
+	/// say how big it was. Only the file named goes: the real app exports there too.
+	/// </summary>
+	public long CollectExport(string fileName)
+	{
+		if (fileName.AsSpan().ContainsAny("/*?'\\"))
+			throw new ArgumentException($"\"{fileName}\" is not one file's name.", nameof(fileName));
+
+		var path = $"'/sdcard/Download/Intergroup Register/{fileName}'";
+		var size = long.Parse(adb.Shell("stat", "-c", "%s", path).Trim(), System.Globalization.CultureInfo.InvariantCulture);
+		adb.Shell("rm", path);
+		return size;
+	}
+
 	// ── Looking ───────────────────────────────────────────────────────
 
 	public ScreenDump Look()
@@ -110,6 +134,24 @@ public sealed class Tablet(Adb adb)
 	/// <summary>Tap the control in the same row or card as some text.</summary>
 	public void TapBeside(string text, string id) =>
 		Press(Wait($"\"{id}\" beside \"{text}\"", s => s.FindBeside(text, id)));
+
+	/// <summary>Look at the screen while a finger stays on a control.</summary>
+	public void WhileHolding(string id, Action look)
+	{
+		var node = Wait($"\"{id}\", enabled", s => s.ById(id).FirstOrDefault(n => n.Enabled));
+		var (x, y) = (Pixels(node.CentreX), Pixels(node.CentreY));
+
+		// A swipe that goes nowhere is a held finger, for as long as adb is told.
+		var finger = Task.Run(() => adb.Shell("input", "swipe", x, y, x, y, "15000"));
+		try
+		{
+			look();
+		}
+		finally
+		{
+			finger.GetAwaiter().GetResult();
+		}
+	}
 
 	/// <summary>Scroll down until a control is in sight, wherever it is on the page.</summary>
 	public ScreenNode ScrollTo(string id) => ScrollUntil($"\"{id}\"", s => s.Find(id));

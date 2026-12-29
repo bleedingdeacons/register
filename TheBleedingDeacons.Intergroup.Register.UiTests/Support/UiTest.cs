@@ -1,3 +1,4 @@
+using TheBleedingDeacons.Intergroup.Register.Models;
 using TheBleedingDeacons.Intergroup.Register.Specs.Support;
 using TheBleedingDeacons.Intergroup.Register.Support;
 using TheBleedingDeacons.Intergroup.Register.UiTests.Driver;
@@ -40,6 +41,13 @@ public abstract class UiTest : IDisposable
 
 	protected FakeUnity Unity => _server.Unity;
 
+	/// <summary>The privacy policy Scrutiny is publishing, or null for none.</summary>
+	protected PrivacyPolicy? Policy
+	{
+		get => _server.Policy;
+		set => _server.Policy = value;
+	}
+
 	public void Dispose()
 	{
 		_server.Dispose();
@@ -68,10 +76,10 @@ public abstract class UiTest : IDisposable
 	}
 
 	/// <summary>From the main page to a group's "Is this correct?".</summary>
-	protected void OpenGroup(string name)
+	protected void OpenGroup(string name, bool online = false)
 	{
 		Tablet.Tap("MainGroupRepresentativeButton");
-		Tablet.Tap("TypeSelectionFaceToFaceButton");
+		Tablet.Tap(online ? "TypeSelectionOnlineButton" : "TypeSelectionFaceToFaceButton");
 		Tablet.See("DaySelectionPage");
 		Tablet.ScrollToText(Day);
 		Tablet.TapText(Day);
@@ -96,6 +104,15 @@ public abstract class UiTest : IDisposable
 	{
 		Tablet.OpenMenu();
 		Tablet.TapText(title);
+	}
+
+	/// <summary>Turn one of the Settings switches on or off, and return to the main page.</summary>
+	protected void Switch(string id, bool on)
+	{
+		OpenFromMenu("Settings");
+		Tablet.Set(id, on);
+		OpenFromMenu("Home");
+		Tablet.See("MainPage");
 	}
 
 	/// <summary>From a finished edit back to the main page, abandoning the registration.</summary>
