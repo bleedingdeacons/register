@@ -173,6 +173,12 @@ Fixed since:
   error, and can only be finished past by Finish anyway, which archives the
   compliance log instead of deleting it; and a member update Unity refuses is
   named in the finish summary and in Purge's warning. (`Reconciliation.feature`)
+- **A consent the tablet could not save was lost, and the registration went
+  ahead.** `ComplianceService` logged the database error and returned as though
+  nothing had happened, so the attendance went in with no consent behind it and
+  nobody was told. Now it throws, the round stops at that member, the operator
+  sees that the consent was not saved, and pressing Yes again asks again.
+  (`RegistrationGate.feature`)
 
 ## Locked design decisions
 

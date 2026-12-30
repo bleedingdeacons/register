@@ -85,7 +85,7 @@ public sealed class ConsentRoundTests
 	}
 
 	[Fact]
-	public async Task AFailedRecordDoesNotStopTheRound()
+	public async Task AFailedRecordStopsTheRound()
 	{
 		_compliance.ThrowFor = 1;
 		var round = new ConsentRound(FakePrivacyPolicyCache.With(), _compliance);
@@ -93,9 +93,9 @@ public sealed class ConsentRoundTests
 
 		var outcome = await round.RunAsync([first, Member(2)], Answer(true, true), "this GSR");
 
-		Assert.Equal(ConsentOutcome.Consented, outcome);
-		Assert.Equal(2, _titlesAsked.Count);
-		Assert.Equal([2], _compliance.Accepted.Select(a => a.Member.Id));
+		Assert.Equal(ConsentOutcome.NotRecorded, outcome);
+		Assert.Single(_titlesAsked);
+		Assert.Empty(_compliance.Accepted);
 
 		// Not mirrored onto the entity either: it was never recorded.
 		Assert.Null(first.GdprAccepted);
