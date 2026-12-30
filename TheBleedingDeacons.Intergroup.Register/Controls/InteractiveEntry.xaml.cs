@@ -1,4 +1,5 @@
 using Microsoft.Maui.Controls;
+using TheBleedingDeacons.Intergroup.Register.Support;
 
 namespace TheBleedingDeacons.Intergroup.Register.Controls;
 
@@ -304,6 +305,25 @@ public partial class InteractiveEntry : ContentView
 		// be a no-op on most platforms. The handler is also recreated on theme /
 		// parent changes, so keeping the subscription live is what we want.
 		InternalEntry.HandlerChanged += (_, _) => RemoveEntryUnderline(InternalEntry);
+	}
+
+	/// <summary>
+	/// The page sets this control's automation id after the constructor has
+	/// run, so its parts are named when that happens.
+	/// </summary>
+	protected override void OnPropertyChanged(string? propertyName = null)
+	{
+		base.OnPropertyChanged(propertyName);
+
+		if (propertyName == nameof(AutomationId))
+		{
+			AutomationIds.NameParts(
+				this,
+				(InternalEntry, "Input"),
+				(ClearButton, "ClearButton"),
+				(CloseButton, "CloseButton"),
+				(UndoButton, "UndoButton"));
+		}
 	}
 
 	/// <summary>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Maui.Controls;
+using TheBleedingDeacons.Intergroup.Register.Support;
 
 namespace TheBleedingDeacons.Intergroup.Register.Controls;
 
@@ -64,6 +65,23 @@ public partial class ClearableEntry : ContentView
 	public ClearableEntry()
 	{
 		InitializeComponent();
+	}
+
+	/// <summary>
+	/// The page sets this control's automation id after the constructor has
+	/// run, so its parts are named when that happens.
+	/// </summary>
+	protected override void OnPropertyChanged(string? propertyName = null)
+	{
+		base.OnPropertyChanged(propertyName);
+
+		if (propertyName == nameof(AutomationId))
+		{
+			AutomationIds.NameParts(
+				this,
+				(InternalEntry, "Input"),
+				(ClearButton, "ClearButton"));
+		}
 	}
 
 	public string Text

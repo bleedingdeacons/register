@@ -110,7 +110,14 @@ public sealed class InMemoryDb<TContext> : IDbContextFactory<TContext>, IDisposa
 /// The tablet's settings. The real ConfigurationService is Preferences and
 /// SecureStorage, and stays in the app; every switch here is a field.
 /// </summary>
-public sealed class FakeConfigurationService : IConfigurationService
+public sealed class FakeConfigurationService :
+	ISmtpSettings,
+	IUnitySettings,
+	ILogShippingSettings,
+	IAttendanceSettings,
+	IComplianceSettings,
+	ITabletSettings,
+	ISettingsCache
 {
 	public SmtpConfiguration Smtp { get; set; } = new() { Host = "smtp.example.org", Port = 587, Username = "register@example.org", Password = "secret" };
 

@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="TheBleedingDeacons.Intergroup.Register.Views.EmailStatusPage"
+<ContentPage AutomationId="EmailStatusPage"
+             x:Class="TheBleedingDeacons.Intergroup.Register.Views.EmailStatusPage"
              xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TheBleedingDeacons.Intergroup.Register.ViewModels"
@@ -41,19 +42,22 @@
                     <!-- Swipe actions -->
                     <SwipeView.RightItems>
                         <SwipeItems>
-                            <SwipeItem Text="Retry" 
+                            <SwipeItem AutomationId="EmailStatusRowRetrySwipe"
+                                       Text="Retry"
                                        BackgroundColor="Orange"
                                        IsVisible="{Binding CanRetry}"
                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EmailStatusViewModel}}, Path=RetryEmailCommand, x:DataType=vm:EmailStatusViewModel}"
                                        CommandParameter="{Binding .}" />
-                            <SwipeItem Text="Delete" 
+                            <SwipeItem AutomationId="EmailStatusRowDeleteSwipe"
+                                       Text="Delete"
                                        BackgroundColor="Red"
                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EmailStatusViewModel}}, Path=DeleteEmailCommand, x:DataType=vm:EmailStatusViewModel}"
                                        CommandParameter="{Binding .}" />
                         </SwipeItems>
                     </SwipeView.RightItems>
 
-                    <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                    <Border AutomationId="EmailStatusRow"
+                            Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                             StrokeThickness="1"
                             BackgroundColor="{AppThemeBinding Light=White, Dark=#2D2D30}"
                             Padding="12"
@@ -65,25 +69,29 @@
                         <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
                             <!-- Header row -->
                             <StackLayout Grid.Row="0" Grid.Column="0" Orientation="Horizontal">
-                                <Label Text="{Binding To}" 
+                                <Label AutomationId="EmailStatusRowTo"
+                                       Text="{Binding To}"
                                        FontAttributes="Bold" 
                                        FontSize="16"
                                        TextColor="{AppThemeBinding Light=Black, Dark=White}" />
-                                <Label Text="{Binding StatusText}" 
+                                <Label AutomationId="EmailStatusRowStatus"
+                                       Text="{Binding StatusText}"
                                        FontSize="12"
                                        FontAttributes="Bold"
                                        TextColor="{Binding StatusColor}"
                                        Margin="8,0,0,0" />
                             </StackLayout>
 
-                            <Label Grid.Row="0" Grid.Column="1"
+                            <Label AutomationId="EmailStatusRowAttempts"
+                                   Grid.Row="0" Grid.Column="1"
                                    Text="{Binding AttemptText}"
                                    FontSize="12"
                                    TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}"
                                    VerticalOptions="Center" />
 
                             <!-- Subject -->
-                            <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                            <Label AutomationId="EmailStatusRowSubject"
+                                   Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                    Text="{Binding ShortSubject}"
                                    FontSize="14"
                                    TextColor="{AppThemeBinding Light=#333333, Dark=#DDDDDD}"
@@ -96,21 +104,24 @@
                                 <Label Text="Created:" 
                                        FontSize="12" 
                                        TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}" />
-                                <Label Text="{Binding CreatedAtText}" 
+                                <Label AutomationId="EmailStatusRowCreatedAt"
+                                       Text="{Binding CreatedAtText}"
                                        FontSize="12" 
                                        TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}" 
                                        Margin="4,0,12,0" />
                                 <Label Text="Last Attempt:" 
                                        FontSize="12" 
                                        TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}" />
-                                <Label Text="{Binding LastAttemptText}" 
+                                <Label AutomationId="EmailStatusRowLastAttempt"
+                                       Text="{Binding LastAttemptText}"
                                        FontSize="12" 
                                        TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}" 
                                        Margin="4,0,0,0" />
                             </StackLayout>
 
                             <!-- Error message -->
-                            <Label Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                            <Label AutomationId="EmailStatusRowLastError"
+                                   Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
                                    Text="{Binding LastError}"
                                    FontSize="12"
                                    TextColor="Red"
@@ -154,7 +165,8 @@
                              HeightRequest="12" 
                              Fill="{Binding IsOnline, Converter={StaticResource OnlineStatusToColorConverter}}" 
                              VerticalOptions="Center" />
-                    <Label Text="{Binding IsOnline, Converter={StaticResource OnlineToStatusLabelConverter}}" 
+                    <Label AutomationId="EmailStatusOnlineLabel"
+                           Text="{Binding IsOnline, Converter={StaticResource OnlineToStatusLabelConverter}}"
                            FontAttributes="Bold"
                            FontSize="14"
                            TextColor="{Binding IsOnline, Converter={StaticResource OnlineStatusToColorConverter}}"
@@ -163,7 +175,8 @@
                 </StackLayout>
 
                 <!-- Status Message -->
-                <Label Grid.Column="1"
+                <Label AutomationId="EmailStatusMessage"
+                       Grid.Column="1"
                        Text="{Binding StatusMessage}"
                        FontSize="12"
                        TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}"
@@ -171,7 +184,8 @@
                        VerticalOptions="Center" />
 
                 <!-- Refresh Button -->
-                <Button Grid.Column="2"
+                <Button AutomationId="EmailStatusRefreshButton"
+                        Grid.Column="2"
                         Text="↻"
                         FontSize="16"
                         WidthRequest="40"
@@ -202,7 +216,8 @@
 
             <Grid ColumnDefinitions="*,*,*,*">
                 <StackLayout Grid.Column="0" HorizontalOptions="Center">
-                    <Label Text="{Binding TotalEmails}" 
+                    <Label AutomationId="EmailStatusTotalCount"
+                           Text="{Binding TotalEmails}"
                            FontAttributes="Bold" 
                            FontSize="18" 
                            HorizontalOptions="Center"
@@ -214,7 +229,8 @@
                 </StackLayout>
 
                 <StackLayout Grid.Column="1" HorizontalOptions="Center">
-                    <Label Text="{Binding PendingEmails}" 
+                    <Label AutomationId="EmailStatusPendingCount"
+                           Text="{Binding PendingEmails}"
                            FontAttributes="Bold" 
                            FontSize="18" 
                            HorizontalOptions="Center"
@@ -226,7 +242,8 @@
                 </StackLayout>
 
                 <StackLayout Grid.Column="2" HorizontalOptions="Center">
-                    <Label Text="{Binding SentEmails}" 
+                    <Label AutomationId="EmailStatusSentCount"
+                           Text="{Binding SentEmails}"
                            FontAttributes="Bold" 
                            FontSize="18" 
                            HorizontalOptions="Center"
@@ -238,7 +255,8 @@
                 </StackLayout>
 
                 <StackLayout Grid.Column="3" HorizontalOptions="Center">
-                    <Label Text="{Binding FailedEmails}" 
+                    <Label AutomationId="EmailStatusFailedCount"
+                           Text="{Binding FailedEmails}"
                            FontAttributes="Bold" 
                            FontSize="18" 
                            HorizontalOptions="Center"
@@ -252,12 +270,14 @@
         </Border>
 
         <!-- Email List -->
-        <RefreshView Grid.Row="2"
+        <RefreshView AutomationId="EmailStatusRefreshView"
+                     Grid.Row="2"
                      Grid.Column="0"
                      IsRefreshing="{Binding IsRefreshing}"
                      Command="{Binding RefreshEmailsCommand}">
 
-            <CollectionView ItemsSource="{Binding Emails}"
+            <CollectionView AutomationId="EmailStatusEmailList"
+                            ItemsSource="{Binding Emails}"
                             ItemTemplate="{StaticResource EmailItemTemplate}"
                             BackgroundColor="{AppThemeBinding Light=#F8F8F8, Dark=#1E1E1E}"
                             SelectionMode="Single"
@@ -275,7 +295,8 @@
                                FontSize="16" 
                                HorizontalOptions="Center"
                                TextColor="{AppThemeBinding Light=#666666, Dark=#CCCCCC}" />
-                        <Button Text="Refresh" 
+                        <Button AutomationId="EmailStatusEmptyRefreshButton"
+                                Text="Refresh"
                                 Command="{Binding LoadEmailsCommand}"
                                 HorizontalOptions="Center"
                                 Margin="0,16,0,0" />
@@ -316,17 +337,20 @@
                            Margin="4,0,0,4" />
 
                     <!--  Send everything in the queue right now.  -->
-                    <Button Text="Send Now"
+                    <Button AutomationId="EmailStatusSendNowButton"
+                            Text="Send Now"
                             Style="{StaticResource M3PrimaryButtonStyle}"
                             Command="{Binding ProcessQueueCommand}" />
 
                     <!--  Reset attempt counters on every email and re-process.  -->
-                    <Button Text="Retry All"
+                    <Button AutomationId="EmailStatusRetryAllButton"
+                            Text="Retry All"
                             Style="{StaticResource M3PrimaryButtonStyle}"
                             Command="{Binding RetryAllEmailsCommand}" />
 
                     <!--  Reset attempt counters on Failed-status emails only.  -->
-                    <Button Text="Retry Failed"
+                    <Button AutomationId="EmailStatusRetryFailedButton"
+                            Text="Retry Failed"
                             Style="{StaticResource M3PrimaryButtonStyle}"
                             Command="{Binding RetryFailedEmailsCommand}" />
 
@@ -335,7 +359,8 @@
                         local queue. Secondary style softens the visual weight,
                         and the VM gates the action with a confirmation dialog.
                     -->
-                    <Button Text="Clear Sent"
+                    <Button AutomationId="EmailStatusClearSentButton"
+                            Text="Clear Sent"
                             Style="{StaticResource M3SecondaryButtonStyle}"
                             Command="{Binding ClearSentEmailsCommand}" />
 
@@ -349,7 +374,8 @@
                         are online the label says "Go Offline", and vice versa
                         — instead of stringifying the IsOnline bool.
                     -->
-                    <Button Text="{Binding IsOnline, Converter={StaticResource OnlineToToggleLabelConverter}}"
+                    <Button AutomationId="EmailStatusToggleOfflineButton"
+                            Text="{Binding IsOnline, Converter={StaticResource OnlineToToggleLabelConverter}}"
                             Style="{StaticResource M3SecondaryButtonStyle}"
                             Command="{Binding ToggleOfflineModeCommand}" />
                 </VerticalStackLayout>
@@ -361,7 +387,8 @@
                 Grid.Column="0" Grid.ColumnSpan="2"
                 BackgroundColor="#80000000"
                 IsVisible="{Binding IsLoading}">
-            <ActivityIndicator IsRunning="{Binding IsLoading}"
+            <ActivityIndicator AutomationId="EmailStatusSpinner"
+                               IsRunning="{Binding IsLoading}"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
                                Color="{AppThemeBinding Light=#007ACC, Dark=#4FC3F7}" />

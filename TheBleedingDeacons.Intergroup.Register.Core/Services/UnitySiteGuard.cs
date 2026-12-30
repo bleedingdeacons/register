@@ -48,13 +48,13 @@ public sealed class UnitySiteGuard
 {
 	private static readonly ILogger Logger = AppLogger.ForContext<UnitySiteGuard>();
 
-	private readonly IConfigurationService _config;
+	private readonly IUnitySettings _config;
 	private readonly IUnitySiteStore _store;
 	private readonly RegistrationEventLog _registrationLog;
 	private readonly ComplianceEventLog _complianceLog;
 
 	public UnitySiteGuard(
-		IConfigurationService config,
+		IUnitySettings config,
 		IUnitySiteStore store,
 		RegistrationEventLog registrationLog,
 		ComplianceEventLog complianceLog)

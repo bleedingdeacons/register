@@ -52,4 +52,17 @@
     <ProjectReference Include="..\TheBleedingDeacons.Intergroup.Register.Core\TheBleedingDeacons.Intergroup.Register.Core.csproj" />
   </ItemGroup>
 
+  <!-- Integrity's fixtures, kept once, in Unity.Intergroup.Tests. -->
+  <ItemGroup>
+    <Compile Include="..\TheBleedingDeacons.Unity.Intergroup.Tests\ContractFixture.cs" Link="Support\ContractFixture.cs" />
+    <None Include="..\TheBleedingDeacons.Unity.Intergroup.Tests\Fixtures\*.json" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The app's screens, read as text by AutomationIdTests; nothing here can load the app itself. -->
+  <ItemGroup>
+    <None Include="..\TheBleedingDeacons.Intergroup.Register\AppShell.xaml" Link="Xaml\AppShell.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\TheBleedingDeacons.Intergroup.Register\Views\*.xaml" Link="Xaml\Views\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\TheBleedingDeacons.Intergroup.Register\Controls\*.xaml;..\TheBleedingDeacons.Intergroup.Register\Controls\*.xaml.cs" Link="Xaml\Controls\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -2,11 +2,10 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
+using TheBleedingDeacons.Intergroup.Register.Services;
 using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Support;
-using TheBleedingDeacons.Unity.Intergroup.Data;
 using TheBleedingDeacons.Unity.Intergroup.Entities;
 using TheBleedingDeacons.Unity.Intergroup.Repositories.Interfaces;
 
@@ -16,7 +15,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels;
 /// Moves one member to, from or between groups and positions. Opened from
 /// the Members tab of the Registrations page with a <c>memberId</c>.
 ///
-/// Writes go to the local <see cref="UnityDbContext"/> only, exactly as the
+/// Writes go to the local database only, through <see cref="MemberEditor"/>, as the
 /// Edit Group and Edit Position pages do. The reconciliation service sees
 /// the changed <see cref="Member.HomeGroupId"/>, <see cref="Member.IsGsr"/>,
 /// <see cref="Member.IntergroupPositionId"/> and
@@ -36,7 +35,7 @@ public partial class MoveMemberViewModel : BaseViewModel
 	private readonly IMemberRepository _memberRepository;
 	private readonly IGroupRepository _groupRepository;
 	private readonly IPositionRepository _positionRepository;
-	private readonly IDbContextFactory<UnityDbContext> _contextFactory;
+	private readonly MemberEditor _memberEditor;
 	private readonly IPopupNotification _popupService;
 
 	private Member? _member;
@@ -84,13 +83,13 @@ public partial class MoveMemberViewModel : BaseViewModel
 		IMemberRepository memberRepository,
 		IGroupRepository groupRepository,
 		IPositionRepository positionRepository,
-		IDbContextFactory<UnityDbContext> contextFactory,
+		MemberEditor memberEditor,
 		IPopupNotification popupService)
 	{
 		_memberRepository = memberRepository;
 		_groupRepository = groupRepository;
 		_positionRepository = positionRepository;
-		_contextFactory = contextFactory;
+		_memberEditor = memberEditor;
 		_popupService = popupService;
 		Title = "Move Member";
 	}
@@ -218,7 +217,7 @@ public partial class MoveMemberViewModel : BaseViewModel
 		int? newPositionId = SelectedPosition?.Id;
 		string? newRotation = newPositionId is null
 			? null
-			: RotationDate.ToString(RotationFormat, CultureInfo.InvariantCulture);
+			: MemberEditor.FormatRotation(RotationDate);
 
 		// A member who keeps their position but never had a rotation date
 		// recorded would otherwise pick one up just by being saved. Only
@@ -256,19 +255,12 @@ public partial class MoveMemberViewModel : BaseViewModel
 		{
 			IsLoading = true;
 
-			using var context = _contextFactory.CreateDbContext();
-			var tracked = await context.Members.FindAsync([_member.Id], Token);
-			if (tracked is null)
+			var placement = new MemberPlacement(newGroupId, newIsGsr, newPositionId, newRotation);
+			if (!await _memberEditor.MoveAsync(_member.Id, placement, Token))
 			{
 				await _popupService.ShowErrorAsync("Member Not Found", "That member is no longer in the local database.");
 				return;
 			}
-
-			tracked.HomeGroupId = newGroupId;
-			tracked.IsGsr = newIsGsr;
-			tracked.IntergroupPositionId = newPositionId;
-			tracked.IntergroupPositionRotation = newRotation;
-			await context.SaveChangesAsync(Token);
 
 			Logger.Information(
 				"Moved member {MemberName} (ID={MemberId}): group {OldGroup}→{NewGroup}, GSR {OldGsr}→{NewGsr}, position {OldPosition}→{NewPosition}, rotation {OldRotation}→{NewRotation}",

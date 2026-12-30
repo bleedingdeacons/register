@@ -43,6 +43,7 @@
 
                 <Label Style="{StaticResource FieldLabelStyle}" Text="Name" />
                 <Label
+                    AutomationId="GroupMemberCardName"
                     Style="{StaticResource ValueLabelStyle}"
                     Text="{Binding AnonymousName}"
                     TextDecorations="{Binding ValueTextDecorations, Source={x:Reference GroupMemberCardRoot}, x:DataType=controls:GroupMemberCard}" />
@@ -50,6 +51,7 @@
                 <Label Style="{StaticResource FieldLabelStyle}" Text="Personal Email" />
                 <controls:MaskedRevealLabel
                     x:Name="EmailReveal"
+                    AutomationId="GroupMemberCardEmail"
                     Margin="0,0,0,4"
                     BackgroundColor="Transparent"
                     FontSize="16"
@@ -62,6 +64,7 @@
                 <Label Style="{StaticResource FieldLabelStyle}" Text="Mobile Phone" />
                 <controls:MaskedRevealLabel
                     x:Name="MobileReveal"
+                    AutomationId="GroupMemberCardMobile"
                     Margin="0,0,0,4"
                     BackgroundColor="Transparent"
                     FontSize="16"
@@ -90,6 +93,7 @@
                 "removed members" variant where revealing PII feels wrong).
             -->
             <Button
+                AutomationId="GroupMemberCardRevealButton"
                 HeightRequest="36"
                 HorizontalOptions="End"
                 IsVisible="{Binding ShowRevealButton, Source={x:Reference GroupMemberCardRoot}, x:DataType=controls:GroupMemberCard}"

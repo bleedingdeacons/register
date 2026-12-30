@@ -41,8 +41,15 @@ public class MemberConfiguration : IEntityTypeConfiguration<Member>
         // server's validation (version/method ≤ 50, statement ≤ 50 000).
         // GdprAcceptedAt uses the same precision as Updated so timestamp
         // comparisons in the snapshot diff round-trip cleanly.
+        //
+        // The conversion keeps the time of consent UTC. SQLite stores no time
+        // zone, so without it the time comes back unmarked, and converting it
+        // to UTC for Unity takes it for local time: an hour early in summer.
         builder.Property(m => m.GdprAcceptedAt)
-            .HasPrecision(3);
+            .HasPrecision(3)
+            .HasConversion(
+                at => at.HasValue && at.Value.Kind == DateTimeKind.Local ? at.Value.ToUniversalTime() : at,
+                at => at.HasValue ? DateTime.SpecifyKind(at.Value, DateTimeKind.Utc) : at);
 
         builder.Property(m => m.GdprAcceptanceVersion)
             .HasMaxLength(50);

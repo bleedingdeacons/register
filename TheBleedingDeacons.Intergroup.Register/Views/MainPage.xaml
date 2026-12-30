@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.MainPage"
+    AutomationId="MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:TheBleedingDeacons.Intergroup.Register.Controls"
@@ -17,6 +18,7 @@
     <Shell.TitleView>
         <Grid>
             <Label
+                AutomationId="MainAppVersion"
                 Margin="0,0,8,0"
                 FontSize="Large"
                 HorizontalOptions="End"
@@ -33,7 +35,7 @@
                 <VerticalStackLayout Spacing="24">
 
                     <!--  ════ Admin info (only when meeting not started) ════  -->
-                    <Border IsVisible="{Binding IsMeetingSelected, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource InfoBannerStyle}">
+                    <Border AutomationId="MainStartMeetingBanner" IsVisible="{Binding IsMeetingSelected, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource InfoBannerStyle}">
                         <Grid
                             ColumnDefinitions="Auto,*,Auto"
                             ColumnSpacing="12"
@@ -52,6 +54,7 @@
                                                             Dark={StaticResource TextBodyDim}}"
                                 VerticalOptions="Center" />
                             <Button
+                                AutomationId="MainAdminButton"
                                 Grid.Column="2"
                                 services:ClickSound.Off="True"
                                 Command="{Binding GoToAdminCommand}"
@@ -92,6 +95,7 @@
 
                         <Button
                             x:Name="RegisterBtn"
+                            AutomationId="MainGroupRepresentativeButton"
                             Grid.Column="0"
                             Command="{Binding SelectTypeCommand}"
                             HeightRequest="160"
@@ -101,6 +105,7 @@
 
                         <Button
                             x:Name="RegisterLOBtn"
+                            AutomationId="MainOfficerButton"
                             Grid.Column="1"
                             Command="{Binding SelectPositionCommand}"
                             HeightRequest="160"

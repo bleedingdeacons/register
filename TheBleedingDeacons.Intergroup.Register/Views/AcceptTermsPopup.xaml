@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <toolkit:Popup
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.AcceptTermsPopup"
+    AutomationId="AcceptTermsPopup"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
@@ -23,6 +24,7 @@
 
             <!--  Title  -->
             <Label
+                AutomationId="AcceptTermsTitle"
                 Grid.Row="0"
                 FontAttributes="Bold"
                 FontSize="32"
@@ -70,8 +72,9 @@
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="8" />
                     </Border.StrokeShape>
-                    <ScrollView x:Name="PolicyScrollView" VerticalScrollBarVisibility="Always">
+                    <ScrollView AutomationId="AcceptTermsPolicyScroll" x:Name="PolicyScrollView" VerticalScrollBarVisibility="Always">
                         <Label
+                            AutomationId="AcceptTermsPolicyText"
                             FontSize="18"
                             HorizontalOptions="Fill"
                             HorizontalTextAlignment="Start"
@@ -119,6 +122,7 @@
                 -->
                 <Button
                     x:Name="JumpToEndButton"
+                    AutomationId="AcceptTermsJumpToEndButton"
                     Margin="0,0,0,3"
                     Padding="0"
                     BackgroundColor="{AppThemeBinding Light={StaticResource Primary},
@@ -155,6 +159,7 @@
                 in a single binding.
             -->
             <Grid
+                AutomationId="AcceptTermsAgreementRow"
                 Grid.Row="2"
                 ColumnDefinitions="Auto,*"
                 ColumnSpacing="8"
@@ -166,6 +171,7 @@
                 </Grid.GestureRecognizers>
                 <CheckBox
                     x:Name="AgreementCheckBox"
+                    AutomationId="AcceptTermsAgreementCheckBox"
                     Grid.Column="0"
                     IsChecked="{Binding HasAgreed, Mode=TwoWay}"
                     VerticalOptions="Center" />
@@ -187,12 +193,14 @@
                 ColumnSpacing="16">
 
                 <Button
+                    AutomationId="AcceptTermsDeclineButton"
                     Grid.Column="0"
                     Command="{Binding DeclineCommand}"
                     Style="{StaticResource M3SecondaryButtonStyle}"
                     Text="Decline" />
 
                 <Button
+                    AutomationId="AcceptTermsAcceptButton"
                     Grid.Column="1"
                     Command="{Binding AcceptCommand}"
                     Style="{StaticResource M3PrimaryButtonStyle}"

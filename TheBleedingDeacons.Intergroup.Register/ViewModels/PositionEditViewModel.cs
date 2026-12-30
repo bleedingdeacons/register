@@ -1,12 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Collections.ObjectModel;
 using TheBleedingDeacons.Intergroup.Register.Services;
 using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Support;
-using TheBleedingDeacons.Unity.Intergroup.Data;
 using TheBleedingDeacons.Unity.Intergroup.Entities;
 using TheBleedingDeacons.Unity.Intergroup.Repositories.Interfaces;
 using Member = TheBleedingDeacons.Unity.Intergroup.Entities.Member;
@@ -19,7 +17,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels;
 /// Member-centric: displays a list of ALL holders for the position, allows
 /// editing each one and adding new members.
 ///
-/// Writes go to the local <see cref="UnityDbContext"/> only. The
+/// Writes go to the local database only, through <see cref="MemberEditor"/>. The
 /// <see cref="ReconciliationService"/> detects changes via snapshot
 /// diffing and pushes them to the Unity API at reconciliation time.
 ///
@@ -36,9 +34,9 @@ public partial class PositionEditViewModel : BaseViewModel
 	private static readonly ILogger Logger = AppLogger.ForContext<PositionEditViewModel>();
 
 	private readonly IPositionRepository _positionRepository;
-	private readonly IDbContextFactory<UnityDbContext> _contextFactory;
+	private readonly MemberEditor _memberEditor;
 	private readonly IPopupNotification _popupService;
-	private readonly IConfigurationService _configService;
+	private readonly IAttendanceSettings _configService;
 
 	// The position whose holders are being managed
 	private Position? _position;
@@ -102,21 +100,15 @@ public partial class PositionEditViewModel : BaseViewModel
 	private string? editEmail;
 
 	/// <summary>
-	/// The rotation date for the position holder. Required when creating a new holder.
-	/// Bound to a DatePicker on the form.
+	/// The rotation date for the position holder, and required to save one.
+	/// Null until it is chosen, which leaves the DatePicker blank: a picker
+	/// already showing today says nothing when today is what the user accepts.
 	/// </summary>
 	[ObservableProperty]
-	private DateTime editRotationDate = DateTime.Today;
+	[NotifyPropertyChangedFor(nameof(RotationDateSelected))]
+	private DateTime? editRotationDate;
 
-	/// <summary>
-	/// Tracks whether the user has explicitly chosen a rotation date.
-	/// The DatePicker always has a value, so we need a separate flag to
-	/// know if the user has interacted with it vs. just seeing the default.
-	/// Set to <c>true</c> when loading an existing member's date or when
-	/// the user changes the picker.
-	/// </summary>
-	[ObservableProperty]
-	private bool rotationDateSelected;
+	public bool RotationDateSelected => EditRotationDate is not null;
 
 	[ObservableProperty]
 	private bool isLoading;
@@ -137,6 +129,7 @@ public partial class PositionEditViewModel : BaseViewModel
 	private string saveButtonText = "Save";
 
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasDisplayedHolders))]
 	private bool hasActiveHolders;
 
 	[ObservableProperty]
@@ -146,7 +139,14 @@ public partial class PositionEditViewModel : BaseViewModel
 	/// True when there are pending removals that have not been committed.
 	/// </summary>
 	[ObservableProperty]
+	[NotifyPropertyChangedFor(nameof(HasDisplayedHolders))]
 	private bool hasPendingRemovals;
+
+	/// <summary>
+	/// True while there is a card to show. One staged for removal counts, or
+	/// removing the only holder would hide the Undo on its card.
+	/// </summary>
+	public bool HasDisplayedHolders => DisplayedHolders.Count > 0;
 
 	/// <summary>
 	/// True when the page has any uncommitted work (removals, new holders, edits).
@@ -183,12 +183,12 @@ public partial class PositionEditViewModel : BaseViewModel
 
 	public PositionEditViewModel(
 		IPositionRepository positionRepository,
-		IDbContextFactory<UnityDbContext> contextFactory,
+		MemberEditor memberEditor,
 		IPopupNotification popupService,
-		IConfigurationService configService)
+		IAttendanceSettings configService)
 	{
 		_positionRepository = positionRepository ?? throw new ArgumentNullException(nameof(positionRepository));
-		_contextFactory = contextFactory ?? throw new ArgumentNullException(nameof(contextFactory));
+		_memberEditor = memberEditor ?? throw new ArgumentNullException(nameof(memberEditor));
 		_popupService = popupService;
 		_configService = configService ?? throw new ArgumentNullException(nameof(configService));
 
@@ -197,7 +197,7 @@ public partial class PositionEditViewModel : BaseViewModel
 
 	/// <summary>
 	/// Whether the "+ Add" button on the Edit Position page is shown.
-	/// Reads <see cref="IConfigurationService.IsAddPositionHolderEnabled"/>
+	/// Reads <see cref="IAttendanceSettings.IsAddPositionHolderEnabled"/>
 	/// per call so flipping the toggle in Settings takes effect on the next
 	/// page entry without an app restart. The view's OnAppearing raises a
 	/// PropertyChanged for this name to refresh the binding when the user
@@ -287,16 +287,7 @@ public partial class PositionEditViewModel : BaseViewModel
 	{
 		try
 		{
-			using var context = _contextFactory.CreateDbContext();
-			var rows = await context.Members
-				.AsNoTracking()
-				.Where(m => !string.IsNullOrWhiteSpace(m.AnonymousName))
-				.Select(m => new { m.Id, m.AnonymousName })
-				.ToListAsync();
-
-			_allMemberNamesSnapshot = rows
-				.Select(r => (r.Id, Name: r.AnonymousName))
-				.ToList();
+			_allMemberNamesSnapshot = await _memberEditor.GetNamesAsync();
 
 			Logger.Information("Loaded {Count} member names for uniqueness check",
 				_allMemberNamesSnapshot.Count);
@@ -333,9 +324,8 @@ public partial class PositionEditViewModel : BaseViewModel
 		ValidateForm();
 	}
 
-	partial void OnEditRotationDateChanged(DateTime value)
+	partial void OnEditRotationDateChanged(DateTime? value)
 	{
-		RotationDateSelected = true;
 		ValidateRotationDate();
 		CheckForUnsavedChanges();
 		ValidateForm();
@@ -383,16 +373,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		EditEmail = member.PersonalEmail;
 
 		// Parse the stored rotation string back to a DateTime for the DatePicker
-		if (DateTime.TryParse(member.IntergroupPositionRotation, out var parsed))
-		{
-			EditRotationDate = parsed;
-			RotationDateSelected = true;
-		}
-		else
-		{
-			EditRotationDate = DateTime.Today;
-			RotationDateSelected = false;
-		}
+		EditRotationDate = DateTime.TryParse(member.IntergroupPositionRotation, out var parsed) ? parsed : null;
 
 		HasUnsavedChanges = false;
 		ClearAllErrors();
@@ -415,8 +396,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		EditName = string.Empty;
 		EditPhone = string.Empty;
 		EditEmail = string.Empty;
-		EditRotationDate = DateTime.Today;
-		RotationDateSelected = false;
+		EditRotationDate = null;
 
 		HasUnsavedChanges = false;
 		ClearAllErrors();
@@ -431,7 +411,7 @@ public partial class PositionEditViewModel : BaseViewModel
 	[RelayCommand]
 	private async Task SaveMember()
 	{
-		if (!IsFormValid)
+		if (!IsFormValid || EditRotationDate is not { } rotation)
 		{
 			ValidateName();
 			ValidatePhone();
@@ -451,27 +431,11 @@ public partial class PositionEditViewModel : BaseViewModel
 		{
 			IsLoading = true;
 
-			using var context = _contextFactory.CreateDbContext();
+			var details = new MemberDetails(EditName, EditPhone, EditEmail);
 
 			if (IsCreatingNew)
 			{
-				// Create a brand-new holder member for this position.
-				// Assign a negative temporary ID so that:
-				//  1. It cannot collide with Unity's positive WordPress post IDs.
-				//  2. Multiple Register apps running simultaneously get different IDs.
-				//  3. Any code can check member.IsTemporary (Id < 0) to know a
-				//     CreateMember API call is required.
-				var newMember = new Member
-				{
-					Id = TemporaryIdGenerator.Next(),
-					IntergroupPositionId = _position.Id,
-					AnonymousName = EditName?.Trim() ?? string.Empty,
-					MobileNumber = EditPhone?.Trim(),
-					PersonalEmail = EditEmail?.Trim(),
-					IntergroupPositionRotation = EditRotationDate.ToString("yyyy-MM-dd"),
-				};
-				context.Members.Add(newMember);
-				await context.SaveChangesAsync();
+				var newMember = await _memberEditor.AddHolderAsync(_position.Id, details, rotation);
 
 				// Add to the position's in-memory collection and our observable list.
 				// New holders are inserted before any pending-removal cards so the
@@ -484,22 +448,14 @@ public partial class PositionEditViewModel : BaseViewModel
 			}
 			else if (SelectedMember != null && SelectedMember.Id != 0)
 			{
-				// Update an existing tracked member
-				var tracked = await context.Members.FindAsync(SelectedMember.Id);
-				if (tracked != null)
+				var saved = await _memberEditor.UpdateAsync(SelectedMember.Id, details, rotation);
+				if (saved != null)
 				{
-					tracked.AnonymousName = EditName?.Trim() ?? string.Empty;
-					tracked.MobileNumber = EditPhone?.Trim();
-					tracked.PersonalEmail = EditEmail?.Trim();
-					tracked.IntergroupPositionRotation = EditRotationDate.ToString("yyyy-MM-dd");
-
-					await context.SaveChangesAsync();
-
 					// Reflect changes in the in-memory object
-					SelectedMember.AnonymousName = tracked.AnonymousName;
-					SelectedMember.MobileNumber = tracked.MobileNumber;
-					SelectedMember.PersonalEmail = tracked.PersonalEmail;
-					SelectedMember.IntergroupPositionRotation = tracked.IntergroupPositionRotation;
+					SelectedMember.AnonymousName = saved.AnonymousName;
+					SelectedMember.MobileNumber = saved.MobileNumber;
+					SelectedMember.PersonalEmail = saved.PersonalEmail;
+					SelectedMember.IntergroupPositionRotation = saved.IntergroupPositionRotation;
 
 					// Member doesn't implement INotifyPropertyChanged, so the
 					// CollectionView won't pick up the property changes above.
@@ -510,9 +466,6 @@ public partial class PositionEditViewModel : BaseViewModel
 					{
 						DisplayedHolders[index] = MemberCardItem.Active(SelectedMember);
 					}
-
-					Logger.Information("Updated holder {MemberName} (ID={MemberId})",
-						tracked.AnonymousName, tracked.Id);
 				}
 			}
 
@@ -647,40 +600,14 @@ public partial class PositionEditViewModel : BaseViewModel
 
 		try
 		{
-			using var context = _contextFactory.CreateDbContext();
-
-			// Snapshot the pending list before any DB work — committing iterates
-			// it once, and we'll remove the wrappers from DisplayedHolders after
-			// SaveChanges succeeds. Materialising avoids re-evaluating the
-			// derived enumerable while we mutate the source.
-			var pendingSnapshot = PendingRemovals.ToList();
-
-			// Commit all pending removals to the database
-			foreach (var member in pendingSnapshot)
+			// Materialised, because the wrappers are taken out of
+			// DisplayedHolders once this has succeeded.
+			var pending = PendingRemovals.ToList();
+			if (pending.Count > 0)
 			{
-				var tracked = await context.Members.FindAsync(member.Id);
-				if (tracked != null)
-				{
-					if (member.IsTemporary)
-					{
-						context.Members.Remove(tracked);
-						_position?.Holders.Remove(member);
-						Logger.Information("Deleted temporary holder {MemberName} (ID={MemberId}) from local database",
-							member.AnonymousName, member.Id);
-					}
-					else
-					{
-						tracked.IntergroupPositionId = null;
-						tracked.IntergroupPositionRotation = null;
-						Logger.Information("Cleared position association for holder {MemberName} (ID={MemberId}) for sync",
-							member.AnonymousName, member.Id);
-					}
-				}
-			}
-
-			if (pendingSnapshot.Count > 0)
-			{
-				await context.SaveChangesAsync();
+				var deleted = await _memberEditor.RemoveHoldersAsync(pending.Select(m => m.Id));
+				foreach (var member in pending.Where(m => deleted.Contains(m.Id)))
+					_position?.Holders.Remove(member);
 			}
 
 			RemoveAllPendingFromDisplayed();
@@ -953,7 +880,7 @@ public partial class PositionEditViewModel : BaseViewModel
 		HasUnsavedChanges = SelectedMember.AnonymousName != EditName?.Trim() ||
 							SelectedMember.MobileNumber != EditPhone?.Trim() ||
 							SelectedMember.PersonalEmail != EditEmail?.Trim() ||
-							existingRotation?.Date != EditRotationDate.Date;
+							existingRotation?.Date != EditRotationDate?.Date;
 	}
 
 	private void ClearAllErrors()

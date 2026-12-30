@@ -43,7 +43,8 @@
                 BackgroundColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
                 Padding="16,12"
                 IsVisible="{Binding ContextHeaderIsVisible, Source={x:Reference Root}}">
-            <Label Text="{Binding ContextHeaderText, Source={x:Reference Root}}"
+            <Label AutomationId="PageHeaderText"
+                   Text="{Binding ContextHeaderText, Source={x:Reference Root}}"
                    TextColor="White"
                    FontSize="16"
                    FontAttributes="Bold"
@@ -71,7 +72,8 @@
         </Border>
 
         <!-- ═══ Loading overlay (spans all rows) ═══ -->
-        <Grid Grid.Row="0"
+        <Grid AutomationId="PageBusyOverlay"
+              Grid.Row="0"
               Grid.RowSpan="3"
               IsVisible="{Binding IsBusy, Source={x:Reference Root}}"
               BackgroundColor="{AppThemeBinding Light=#AAFFFFFF, Dark=#AA000000}">
@@ -81,7 +83,8 @@
                 <ActivityIndicator IsRunning="{Binding IsBusy, Source={x:Reference Root}}"
                                    Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
                                    Scale="1.3"/>
-                <Label Text="{Binding BusyMessage, Source={x:Reference Root}}"
+                <Label AutomationId="PageBusyMessage"
+                       Text="{Binding BusyMessage, Source={x:Reference Root}}"
                        FontSize="15"
                        HorizontalOptions="Center"
                        TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}">

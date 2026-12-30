@@ -1,4 +1,4 @@
-using TheBleedingDeacons.Intergroup.Register.Services;
+using TheBleedingDeacons.Intergroup.Register.Services.Upload;
 using TheBleedingDeacons.Unity.Intergroup.Entities;
 
 namespace TheBleedingDeacons.Intergroup.Register.Tests;
@@ -15,28 +15,28 @@ public sealed class GsrChoiceTests
 
 	[Fact]
 	public void NoGsrIsNone() =>
-		Assert.Null(ReconciliationService.ChooseGsr([], NoneFailed));
+		Assert.Null(AttendanceRecords.ChooseGsr([], NoneFailed));
 
 	[Fact]
 	public void TheLowestIdWhicheverOrderTheyComeIn()
 	{
-		Assert.Equal(3, ReconciliationService.ChooseGsr([Gsr(9), Gsr(3), Gsr(5)], NoneFailed)!.Id);
-		Assert.Equal(3, ReconciliationService.ChooseGsr([Gsr(5), Gsr(9), Gsr(3)], NoneFailed)!.Id);
+		Assert.Equal(3, AttendanceRecords.ChooseGsr([Gsr(9), Gsr(3), Gsr(5)], NoneFailed)!.Id);
+		Assert.Equal(3, AttendanceRecords.ChooseGsr([Gsr(5), Gsr(9), Gsr(3)], NoneFailed)!.Id);
 	}
 
 	[Fact]
 	public void OneAlreadyOnUnityBeforeOneStillToBeCreated() =>
-		Assert.Equal(12, ReconciliationService.ChooseGsr([Gsr(-1), Gsr(12)], NoneFailed)!.Id);
+		Assert.Equal(12, AttendanceRecords.ChooseGsr([Gsr(-1), Gsr(12)], NoneFailed)!.Id);
 
 	[Fact]
 	public void AmongThoseStillToBeCreatedTheFirstMade() =>
-		Assert.Equal(-1, ReconciliationService.ChooseGsr([Gsr(-4), Gsr(-1)], NoneFailed)!.Id);
+		Assert.Equal(-1, AttendanceRecords.ChooseGsr([Gsr(-4), Gsr(-1)], NoneFailed)!.Id);
 
 	[Fact]
 	public void OneWhoseCreateFailedIsPassedOverForOneThatCanStand() =>
-		Assert.Equal(-2, ReconciliationService.ChooseGsr([Gsr(-1), Gsr(-2)], new HashSet<int> { -1 })!.Id);
+		Assert.Equal(-2, AttendanceRecords.ChooseGsr([Gsr(-1), Gsr(-2)], new HashSet<int> { -1 })!.Id);
 
 	[Fact]
 	public void IfEveryCreateFailedTheCallerStillHearsOfOne() =>
-		Assert.Equal(-1, ReconciliationService.ChooseGsr([Gsr(-1)], new HashSet<int> { -1 })!.Id);
+		Assert.Equal(-1, AttendanceRecords.ChooseGsr([Gsr(-1)], new HashSet<int> { -1 })!.Id);
 }

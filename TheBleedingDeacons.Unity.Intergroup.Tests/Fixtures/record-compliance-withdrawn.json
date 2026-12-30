@@ -1,0 +1,47 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/members/401/compliance",
+        "permissions": [
+            "members:write",
+            "members:clear"
+        ],
+        "body": {
+            "accepted": false,
+            "accepted_at": "2026-07-01T18:45:00.0000000Z"
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": {
+                "id": 401,
+                "anonymous_name": "Alex T",
+                "personal_email": "alex@example.org",
+                "mobile_number": "07700 900123",
+                "landline_number": "0117 496 0123",
+                "preferred_contact": "Landline",
+                "show_anonymous_name": true,
+                "show_member_profile": true,
+                "anonymous_profile": "Happy to help newcomers.",
+                "home_group_id": 101,
+                "home_group_name": "Riverside Thursday",
+                "is_gsr": true,
+                "meeting_po": "Riverside Thursday Big Book",
+                "intergroup_position_id": 301,
+                "intergroup_position_name": "Treasurer of the Intergroup",
+                "intergroup_position_rotation": "2028-04-01",
+                "gdpr_compliance": {
+                    "accepted": false,
+                    "accepted_at": "2026-07-01T18:45:00.000Z",
+                    "version": "",
+                    "method": "",
+                    "statement": ""
+                },
+                "link": "https://example.test/?p=401",
+                "updated": "2026-07-01T18:30:05.000Z"
+            }
+        }
+    }
+}

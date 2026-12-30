@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Serilog;
 using System.Reflection;
 using TheBleedingDeacons.Intergroup.Register.Data;
+using TheBleedingDeacons.Intergroup.Register.Extensions;
 using TheBleedingDeacons.Intergroup.Register.Services;
 using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Models;
@@ -114,7 +115,12 @@ public static class MauiProgram
 
 		// Freedom: the tablet's settings from the site instead of the build,
 		// when this build names a Freedom site. See FreedomStartup.
+		// A UI-test build never signs in to a site; see UiTestSettings.
+#if REGISTER_UITESTS && ANDROID
+		UiTestMode.Prepare();
+#else
 		FreedomStartup.Register(builder);
+#endif
 
 		// A click on every registration-workflow button, on the media stream.
 		// See ClickSound for why not Android's own click.
@@ -122,8 +128,12 @@ public static class MauiProgram
 
 		// Add configuration service. Given the Freedom client when there is
 		// one, so a value Freedom holds is laid over the tablet's own.
-		builder.Services.AddSingleton<IConfigurationService>(sp =>
+#if REGISTER_UITESTS && ANDROID
+		builder.Services.AddSettings(_ => new ConfigurationService(UiTestMode.Setting));
+#else
+		builder.Services.AddSettings(sp =>
 			new ConfigurationService(sp.GetService<TheBleedingDeacons.Freedom.Client.FreedomClient>()));
+#endif
 
 		// Both logs in the one directory; see EventLogDirectory for where and why.
 		var eventLogDirectory = EventLogDirectory.Resolve();
@@ -175,10 +185,10 @@ public static class MauiProgram
 		builder.Services.AddSingleton<HttpClient>(_ => CreateHttpClient());
 
 		// Unity REST client factory — always reads the latest credentials from config + SecureStorage.
-		// Used by UnitySyncService so each sync call gets a fresh client.
+		// Each sync and each upload asks for one, through the interface it needs, just below.
 		builder.Services.AddSingleton<Func<Task<UnityRestSharp>>>(sp =>
 		{
-			var configService = sp.GetRequiredService<IConfigurationService>();
+			var configService = sp.GetRequiredService<IUnitySettings>();
 			var logger = sp.GetRequiredService<ILogger<UnityRestSharp>>();
 			var platformClient = sp.GetRequiredService<HttpClient>();
 			return async () =>
@@ -190,8 +200,23 @@ public static class MauiProgram
 					"UnityRestSharp factory — BaseUrl: {BaseUrl}, ApiKey: {ApiKeyStatus}",
 					config.BaseUrl,
 					string.IsNullOrEmpty(config.ApiKey) ? "(not set)" : "***");
+#if REGISTER_UITESTS
+				// The stand-in Unity is plain HTTP on this tablet's own loopback.
+				return new UnityRestSharp(config.BaseUrl, config.ApiKey, platformClient, logger: logger, allowInsecureBaseUrl: true);
+#else
 				return new UnityRestSharp(config.BaseUrl, config.ApiKey, platformClient, logger: logger);
+#endif
 			};
+		});
+		builder.Services.AddSingleton<Func<Task<IUnityReader>>>(sp =>
+		{
+			var client = sp.GetRequiredService<Func<Task<UnityRestSharp>>>();
+			return async () => await client();
+		});
+		builder.Services.AddSingleton<Func<Task<IUnityWriter>>>(sp =>
+		{
+			var client = sp.GetRequiredService<Func<Task<UnityRestSharp>>>();
+			return async () => await client();
 		});
 
 		// Scrutiny REST client — read-only access to the privacy-policy
@@ -218,6 +243,10 @@ public static class MauiProgram
 		// Snapshot + Reconciliation — local replica change tracking
 		builder.Services.AddScoped<SnapshotService>();
 		builder.Services.AddScoped<ReconciliationService>();
+
+		// The local records: the edit pages' changes, and clearing them.
+		builder.Services.AddScoped<MemberEditor>();
+		builder.Services.AddScoped<LocalRecords>();
 
 		// ── Mail Database ─────────────────────────────────────────────
 		var mailDbPath = Path.Combine(FileSystem.AppDataDirectory, MAIL_DATABASE_NAME);
@@ -251,7 +280,7 @@ public static class MauiProgram
 		// Settings has it switched off for this tablet.
 		builder.Services.AddSingleton(sp =>
 		{
-			var config = sp.GetRequiredService<IConfigurationService>();
+			var config = sp.GetRequiredService<ITabletSettings>();
 			return new OperatorLock(AppShell.OperatorRoutes, required: () => config.IsScreenCodeRequired);
 		});
 #if ANDROID
@@ -276,10 +305,10 @@ public static class MauiProgram
 		// This is safe because the service only uses IDbContextFactory<MailDbContext>
 		// (which is registered as singleton) rather than a scoped DbContext directly.
 		// SMTP configuration changes are applied via UpdateConfigurationAsync().
-		builder.Services.AddSingleton<IEmailService>(provider =>
+		builder.Services.AddEmail(provider =>
 		{
 			var dbContextFactory = provider.GetRequiredService<IDbContextFactory<MailDbContext>>();
-			var configService = provider.GetRequiredService<IConfigurationService>();
+			var configService = provider.GetRequiredService<ISmtpSettings>();
 
 			var smtpConfig = configService.GetSmtpConfiguration();
 
@@ -395,7 +424,7 @@ public static class MauiProgram
 		if (!FreedomStartup.Start(mauiapp.Services))
 		{
 			mauiapp.Services.GetRequiredService<ILogShipper>()
-				.Ship(mauiapp.Services.GetRequiredService<IConfigurationService>().GetBetterStackConfiguration());
+				.Ship(mauiapp.Services.GetRequiredService<ILogShippingSettings>().GetBetterStackConfiguration());
 		}
 		return mauiapp;
 	}

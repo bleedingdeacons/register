@@ -169,6 +169,47 @@
 	</PropertyGroup>
 
 	<!--
+		The app the UI tests drive (see Register.UiTests): -p:RegisterUiTests=true.
+
+		It has its own app id, so it installs beside the Register a tablet is
+		using and can be wiped between tests without touching it. Its settings
+		are made up and point at a stand-in Unity on the PC; it never signs in
+		to Freedom. It builds into folders of its own, so switching between it
+		and the ordinary app cannot leave one's files in the other.
+	-->
+	<PropertyGroup Condition="'$(RegisterUiTests)' == 'true'">
+		<DefineConstants>$(DefineConstants);REGISTER_UITESTS</DefineConstants>
+		<ApplicationId>org.thebleedingdeacons.intergroup.register.uitests</ApplicationId>
+		<ApplicationTitle>Register UI Tests</ApplicationTitle>
+		<IntermediateOutputPath>obj\uitests\$(Configuration)\</IntermediateOutputPath>
+		<OutputPath>bin\uitests\$(Configuration)\</OutputPath>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+	</PropertyGroup>
+
+	<!-- Claims the real app's sign-in callback, so it must not be installed twice. -->
+	<ItemGroup Condition="'$(RegisterUiTests)' == 'true'">
+		<Compile Remove="Platforms\Android\FreedomCallbackActivity.cs" />
+	</ItemGroup>
+
+	<!-- The real manifest under the UI-test app's id and name, so the two cannot drift. -->
+	<Target Name="WriteUiTestManifest" Condition="'$(RegisterUiTests)' == 'true' and '$(TargetFramework)' != ''"
+	        BeforeTargets="_ValidateAndroidPackageProperties;_GetAndroidPackageName;PrepareForBuild">
+		<Error Condition="'$(Configuration)' == 'Release'" Text="RegisterUiTests builds the app with made-up settings and no screen code. It must never be a Release build." />
+		<PropertyGroup>
+			<_UiTestManifest>obj\uitests\AndroidManifest.xml</_UiTestManifest>
+			<_UiTestNamespace>&lt;Namespace Prefix='android' Uri='http://schemas.android.com/apk/res/android' /&gt;</_UiTestNamespace>
+		</PropertyGroup>
+		<!-- Once: Android builds each processor's copy side by side, and they would write over each other. -->
+		<Copy Condition="'$(RuntimeIdentifier)' == ''" SourceFiles="Platforms\Android\AndroidManifest.xml" DestinationFiles="$(_UiTestManifest)" />
+		<XmlPoke Condition="'$(RuntimeIdentifier)' == ''" XmlInputPath="$(_UiTestManifest)" Query="/manifest/@package" Value="$(ApplicationId)" />
+		<XmlPoke Condition="'$(RuntimeIdentifier)' == ''" XmlInputPath="$(_UiTestManifest)" Namespaces="$(_UiTestNamespace)" Query="/manifest/application/@android:label" Value="$(ApplicationTitle)" />
+		<!-- Here and not above: MAUI's targets set this to the real manifest after the project is read. -->
+		<PropertyGroup>
+			<AndroidManifest>$(_UiTestManifest)</AndroidManifest>
+		</PropertyGroup>
+	</Target>
+
+	<!--
 		Ship one ABI.
 
 		The Android SDK defaults RuntimeIdentifiers to 'android-arm64;android-x64'

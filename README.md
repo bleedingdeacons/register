@@ -58,6 +58,23 @@ the one a platform detail would otherwise have been welded across, and the
 one a test drives. What stayed in the app, and why, is listed in Core's
 project file.
 
+### The upload, and what each part may ask for
+
+`ReconciliationService` runs the upload: it replays the two event logs, sends
+each stage in order, and clears the logs only if nothing failed. The stages are
+in `Services/Upload`: `MemberCreates`, `MemberUpdates`, `ConsentRecords`, then
+`AttendanceRecords`. They share one `UploadRun`, which holds the counts and the
+real id each new member was given. The order matters, because nobody can be
+registered before they exist on Unity.
+
+View models do not open the database. `MemberEditor` makes their changes to
+members, and `LocalRecords` clears the tablet.
+
+A class takes the smallest interface it needs, such as `IUnitySettings` or
+`IEmailSender`. There is none for the whole of the settings or the email
+service. `AddSettings` and `AddEmail` register the one of each as all of its
+interfaces. A new one has to be added there, and a test fails if it is not.
+
 ### Tests and the specification
 
 They are not duplicates and none replaces another. Register.Tests and
@@ -90,10 +107,74 @@ are what runs. It also lists the behaviour found while writing them that
 is pinned rather than fixed. The sharpest: a wrong SMTP password never
 trips the email circuit breaker.
 
+**What Integrity really sends** is in
+`TheBleedingDeacons.Unity.Intergroup.Tests/Fixtures`, one JSON file per
+request with its whole answer. The files are copied from
+`tests/fixtures/contract` in the
+[plugin](https://github.com/bleedingdeacons/integrity), whose own tests compare
+them with its controllers. `ContractTests` syncs from them, and
+`ReconciliationContractTests` in Register.Tests sends a meeting back to them.
+The specs cannot do this: their FakeUnity writes its answers from the client's
+own models, so it agrees with the client whatever the plugin does. Do not edit
+the files here. Change them in the plugin and copy the folder over; one test
+compares the two copies, when the plugin is checked out at `../integrity`. It
+is skipped in CI.
+
 **Scenarios tagged `@manual @ignore` are on-device acceptance criteria**
 and Reqnroll skips them: the Yes button greying out, Freedom's sign-in
 through its callback, Reset Device deleting both logs. No test host can
 reach any of them.
+
+### Automation ids
+
+Every control a person can use has an `AutomationId`, for UI tests to find it
+by, and so do the labels a test needs to read. An id is the screen, then the
+control: `EditGroupSaveButton`. The screen itself has its own name as its id,
+so a test can wait for `EditGroupPage`. On Android the id is the view's
+`resource-id`, `<package>:id/EditGroupSaveButton`.
+
+- **A new control needs one.** `AutomationIdTests` in Register.Tests reads the
+  XAML and fails on a control without an id, or an id used twice.
+- **Rows in a list share their ids**, because a list reuses its rows and MAUI
+  throws when an id is set twice. Find the row by its text, then the button in it.
+- **The shared entries name their parts after themselves**: the text box in
+  `EditGroupNameEntry` is `EditGroupNameEntryInput`, and its buttons end in
+  `ClearButton`, `CloseButton` and `UndoButton`.
+- **Android's own dialogs have none.** The confirmations raised with
+  `DisplayAlertAsync` are found by their text.
+
+### UI tests
+
+`TheBleedingDeacons.Intergroup.Register.UiTests` drives the real app on an
+Android device: registering, editing GSRs and position holders, moving a
+member, the Registrations page, loading, starting, finishing and purging a
+meeting, and the settings, email and diagnostics pages. Each test starts from a
+newly wiped app and an invented intergroup, and most end by checking what
+reached Unity. All 44 take about 50 minutes on the emulator; `-Flow AdminFlow`
+runs one group of them.
+
+```powershell
+Utils\ui-tests.ps1 -Serial <from "adb devices">
+Utils\ui-tests.ps1 -Serial (C:\Data\dev\.claude\scripts\emulator.ps1)   # no tablet to hand
+```
+
+`emulator.ps1` is in the claude-dev repo, with the tablet's settings beside it. It
+makes and starts an emulator shaped like the meeting tablet, a Lenovo Tab M11
+(TB330FU): 1920 x 1200, always landscape, Android 15. It is no stand-in for the
+tablet's speed, or for Lenovo's own Android.
+
+- **It installs an app of its own**, "Register UI Tests", built with
+  `-p:RegisterUiTests=true`. It sits beside the device's Register and never
+  touches it. That build has made-up settings and the screen code off, so the
+  build refuses to be a Release.
+- **Unity is a stand-in on the PC**: the specs' FakeUnity on a port, which the
+  device reaches through `adb reverse`. No site is contacted and no email can
+  be sent.
+- **They need a device, so CI does not run them.** Without
+  `REGISTER_UITEST_SERIAL` they are skipped, and only the tests of the harness
+  itself run. The device must be unlocked and online, and is in use until they finish.
+- **Three of the `@manual` scenarios are covered here in full**: the stand-in's
+  name, the consent popup and Reset Device. Two more are covered in part.
 
 ## Settings from Freedom
 

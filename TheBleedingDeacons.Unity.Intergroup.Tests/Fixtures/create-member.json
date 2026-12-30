@@ -1,0 +1,54 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/members/create",
+        "permissions": [
+            "members:write",
+            "members:clear"
+        ],
+        "body": {
+            "anonymous_name": "Kim B",
+            "personal_email": "kim@example.org",
+            "mobile_number": "07700 900789",
+            "landline_number": "0117 496 0789",
+            "preferred_contact": "Landline",
+            "home_group_id": 102,
+            "is_gsr": true,
+            "intergroup_position_id": 302,
+            "intergroup_position_rotation": "2029-07-01"
+        }
+    },
+    "response": {
+        "status": 201,
+        "body": {
+            "success": true,
+            "data": {
+                "id": 403,
+                "anonymous_name": "Kim B",
+                "personal_email": "kim@example.org",
+                "mobile_number": "07700 900789",
+                "landline_number": "0117 496 0789",
+                "preferred_contact": "Landline",
+                "show_anonymous_name": false,
+                "show_member_profile": false,
+                "anonymous_profile": "",
+                "home_group_id": 102,
+                "home_group_name": "Harbour Newcomers",
+                "is_gsr": true,
+                "meeting_po": "",
+                "intergroup_position_id": 302,
+                "intergroup_position_name": "",
+                "intergroup_position_rotation": "2029-07-01",
+                "gdpr_compliance": {
+                    "accepted": false,
+                    "accepted_at": "",
+                    "version": "",
+                    "method": "",
+                    "statement": ""
+                },
+                "link": "https://example.test/?p=403",
+                "updated": "2026-07-01T18:30:05.000Z"
+            }
+        }
+    }
+}

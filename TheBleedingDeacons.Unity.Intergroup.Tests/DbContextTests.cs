@@ -127,6 +127,32 @@ public sealed class DbContextTests : IDisposable
 		Assert.Equal(3, determinate.Total);
 	}
 
+	/// <summary>
+	/// SQLite keeps no time zone, so the time comes back unmarked unless the
+	/// mapping says it is UTC. Unmarked, the reconcile takes it for local time
+	/// and sends it an hour early in British Summer Time. The Kind is what is
+	/// checked, because on a machine set to UTC the hour never shows.
+	/// </summary>
+	[Fact]
+	public async Task Member_TimeOfConsent_ComesBackAsUtc()
+	{
+		var utc = new DateTime(2026, 7, 1, 18, 30, 0, DateTimeKind.Utc);
+		await using (var seed = new UnityDbContext(_options))
+		{
+			seed.Members.Add(new Member { Id = 1, AnonymousName = "Given in UTC", GdprAcceptedAt = utc });
+			seed.Members.Add(new Member { Id = 2, AnonymousName = "Given in local time", GdprAcceptedAt = utc.ToLocalTime() });
+			seed.Members.Add(new Member { Id = 3, AnonymousName = "Never asked" });
+			await seed.SaveChangesAsync();
+		}
+
+		await using var ctx = new UnityDbContext(_options);
+		var times = await ctx.Members.OrderBy(m => m.Id).Select(m => m.GdprAcceptedAt).ToListAsync();
+
+		Assert.Equal([utc, utc, null], times);
+		Assert.Equal(DateTimeKind.Utc, times[0]!.Value.Kind);
+		Assert.Equal(DateTimeKind.Utc, times[1]!.Value.Kind);
+	}
+
 	[Fact]
 	public async Task EntitySnapshot_PersistsItsColumns()
 	{

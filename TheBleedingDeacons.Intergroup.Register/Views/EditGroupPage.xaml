@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.EditGroupPage"
+    AutomationId="EditGroupPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:TheBleedingDeacons.Intergroup.Register.Controls"
@@ -51,9 +52,10 @@
                             event, so they only appear when scrolling is possible
                             in that direction.
                         -->
-                        <Grid IsVisible="{Binding HasActiveMembers}">
+                        <Grid IsVisible="{Binding HasDisplayedMembers}">
                             <CollectionView
                                 x:Name="DisplayedMembersCollectionView"
+                                AutomationId="EditGroupMemberList"
                                 HeightRequest="420"
                                 HorizontalOptions="Center"
                                 ItemsSource="{Binding DisplayedMembers}"
@@ -114,6 +116,7 @@
                                                         ColumnSpacing="12"
                                                         IsVisible="{Binding IsPending, Converter={StaticResource InvertedBoolConverter}}">
                                                         <Button
+                                                            AutomationId="EditGroupMemberEditButton"
                                                             Grid.Column="0"
                                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:EditGroupViewModel}}, Path=SelectMemberCommand, x:DataType=viewmodels:EditGroupViewModel}"
                                                             CommandParameter="{Binding Member}"
@@ -121,6 +124,7 @@
                                                             Style="{StaticResource M3SecondaryButtonStyle}"
                                                             Text="Edit" />
                                                         <Button
+                                                            AutomationId="EditGroupMemberRemoveButton"
                                                             Grid.Column="1"
                                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:EditGroupViewModel}}, Path=RemoveMemberCommand, x:DataType=viewmodels:EditGroupViewModel}"
                                                             CommandParameter="{Binding Member}"
@@ -133,6 +137,7 @@
 
                                                     <!--  Pending-removal card actions: Undo  -->
                                                     <Button
+                                                        AutomationId="EditGroupMemberUndoButton"
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:EditGroupViewModel}}, Path=UndoRemoveMemberCommand, x:DataType=viewmodels:EditGroupViewModel}"
                                                         CommandParameter="{Binding Member}"
                                                         HeightRequest="44"
@@ -155,6 +160,7 @@
                             -->
                             <Button
                                 x:Name="DisplayedMembersScrollLeftButton"
+                                AutomationId="EditGroupScrollLeftButton"
                                 Margin="8,0,0,0"
                                 Padding="0"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -172,6 +178,7 @@
                                 WidthRequest="44" />
                             <Button
                                 x:Name="DisplayedMembersScrollRightButton"
+                                AutomationId="EditGroupScrollRightButton"
                                 Margin="0,0,8,0"
                                 Padding="0"
                                 BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -194,6 +201,7 @@
                             always visible whether the list has members or not.
                         -->
                         <Button
+                            AutomationId="EditGroupAddButton"
                             Command="{Binding AddNewMemberCommand}"
                             HeightRequest="44"
                             HorizontalOptions="Center"
@@ -203,8 +211,9 @@
 
                         <!--  Empty state card  -->
                         <Border
+                            AutomationId="EditGroupEmptyState"
                             HorizontalOptions="Center"
-                            IsVisible="{Binding HasActiveMembers, Converter={StaticResource InvertedBoolConverter}}"
+                            IsVisible="{Binding HasDisplayedMembers, Converter={StaticResource InvertedBoolConverter}}"
                             MaximumWidthRequest="560"
                             Style="{StaticResource M3CardStyle}"
                             WidthRequest="560">
@@ -260,6 +269,7 @@
                                 <Label Style="{StaticResource FieldLabelStyle}" Text="Name" />
                                 <controls:InteractiveEntry
                                     x:Name="EditNameEntry"
+                                    AutomationId="EditGroupNameEntry"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -272,6 +282,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditGroupNameError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasNameError}"
@@ -283,6 +294,7 @@
                                 <Label Style="{StaticResource FieldLabelStyle}" Text="Mobile Phone" />
                                 <controls:InteractiveEntry
                                     x:Name="EditPhoneEntry"
+                                    AutomationId="EditGroupPhoneEntry"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -296,6 +308,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditGroupPhoneError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasPhoneError}"
@@ -307,6 +320,7 @@
                                 <Label Style="{StaticResource FieldLabelStyle}" Text="Personal Email" />
                                 <controls:InteractiveEntry
                                     x:Name="EditEmailEntry"
+                                    AutomationId="EditGroupEmailEntry"
                                     Margin="0,0,0,4"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
@@ -320,6 +334,7 @@
                                     TextColor="{AppThemeBinding Light={StaticResource Gray900},
                                                                 Dark={StaticResource Gray100}}" />
                                 <Label
+                                    AutomationId="EditGroupEmailError"
                                     Margin="0,0,0,4"
                                     FontSize="14"
                                     IsVisible="{Binding HasEmailError}"
@@ -348,6 +363,7 @@
             <Grid ColumnDefinitions="*,2*,*">
                 <!--  List mode (IsEditing = false): single Finished button filling the middle 50%  -->
                 <Button
+                    AutomationId="EditGroupFinishedButton"
                     Grid.Column="1"
                     Command="{Binding DoneCommand}"
                     HorizontalOptions="Fill"
@@ -362,12 +378,14 @@
                     ColumnSpacing="12"
                     IsVisible="{Binding IsEditing}">
                     <Button
+                        AutomationId="EditGroupCancelButton"
                         Grid.Column="0"
                         Command="{Binding CancelEditCommand}"
                         HorizontalOptions="Fill"
                         Style="{StaticResource M3SecondaryButtonStyle}"
                         Text="Cancel" />
                     <Button
+                        AutomationId="EditGroupSaveButton"
                         Grid.Column="1"
                         Command="{Binding SaveMemberCommand}"
                         HorizontalOptions="Fill"

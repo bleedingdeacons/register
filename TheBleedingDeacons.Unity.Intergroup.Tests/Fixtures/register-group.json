@@ -1,0 +1,32 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/intergroup-meetings/502/register-group",
+        "permissions": [
+            "intergroup-meetings:write"
+        ],
+        "body": {
+            "group_id": 101,
+            "member_id": 401,
+            "gsr_name": "Alex T",
+            "gsr_proxy": true,
+            "gsr_proxy_name": "Pat P"
+        }
+    },
+    "response": {
+        "status": 201,
+        "body": {
+            "success": true,
+            "data": {
+                "intergroup_meeting_id": 502,
+                "group_id": 101,
+                "member_id": 401,
+                "meeting_group": "Riverside Thursday",
+                "gsr_name": "Alex T",
+                "gsr_proxy": true,
+                "gsr_proxy_name": "Pat P",
+                "registered": true
+            }
+        }
+    }
+}

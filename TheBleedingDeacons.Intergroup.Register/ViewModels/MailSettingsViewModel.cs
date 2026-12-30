@@ -21,13 +21,13 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<MailSettingsViewModel>();
 
-		private readonly IConfigurationService _configService;
-		private readonly IEmailService _emailService;
+		private readonly ISmtpSettings _configService;
+		private readonly ISmtpConnection _smtpConnection;
 
-		public MailSettingsViewModel(IConfigurationService configService, IEmailService emailService)
+		public MailSettingsViewModel(ISmtpSettings configService, ISmtpConnection smtpConnection)
 		{
 			_configService = configService;
-			_emailService = emailService;
+			_smtpConnection = smtpConnection;
 
 			LoadConfigurationAsync().SafeFireAndForget("LoadMailConfig");
 		}
@@ -83,7 +83,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 					return;
 				}
 
-				var testResult = await _emailService.TestSmtpConnectionAsync(config);
+				var testResult = await _smtpConnection.TestSmtpConnectionAsync(config);
 
 				if (testResult)
 				{

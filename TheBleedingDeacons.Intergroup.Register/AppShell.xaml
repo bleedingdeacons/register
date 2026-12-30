@@ -14,24 +14,28 @@
     -->
 
     <ShellContent
+        AutomationId="ShellHomeItem"
         Title="Home"
         ContentTemplate="{DataTemplate local:MainPage}"
         Icon="home.png"
         Route="MainPage" />
 
     <ShellContent
+        AutomationId="ShellRegistrationsItem"
         Title="Registrations"
         ContentTemplate="{DataTemplate local:RegistrationOverviewPage}"
         Icon="registrations.png"
         Route="RegistrationOverviewPage" />
 
     <ShellContent
+        AutomationId="ShellAdministrationItem"
         Title="Administration"
         ContentTemplate="{DataTemplate local:AdminPage}"
         Icon="admin.png"
         Route="AdminPage" />
 
     <ShellContent
+        AutomationId="ShellSettingsItem"
         Title="Settings"
         ContentTemplate="{DataTemplate local:SettingsPage}"
         Icon="settings.png"

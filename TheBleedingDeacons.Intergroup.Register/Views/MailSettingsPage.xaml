@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.MailSettingsPage"
+    AutomationId="MailSettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:tc="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
@@ -45,6 +46,7 @@
                 BorderColor="Transparent"
                 IsVisible="{Binding IsStatusVisible}">
                 <Label
+                    AutomationId="MailSettingsStatusMessage"
                     FontAttributes="Bold"
                     Text="{Binding StatusMessage}"
                     TextColor="White" />
@@ -58,26 +60,27 @@
                     RowSpacing="12">
 
                     <Label Grid.Row="0" FontAttributes="Bold" Text="Host" />
-                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Host}" />
+                    <Label AutomationId="MailSettingsHost" Grid.Row="0" Grid.Column="1" Text="{Binding Host}" />
 
                     <Label Grid.Row="1" FontAttributes="Bold" Text="Port" />
-                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Port}" />
+                    <Label AutomationId="MailSettingsPort" Grid.Row="1" Grid.Column="1" Text="{Binding Port}" />
 
                     <Label Grid.Row="2" FontAttributes="Bold" Text="Security" />
-                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Security}" />
+                    <Label AutomationId="MailSettingsSecurity" Grid.Row="2" Grid.Column="1" Text="{Binding Security}" />
 
                     <Label Grid.Row="3" FontAttributes="Bold" Text="Username" />
-                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding Username}" />
+                    <Label AutomationId="MailSettingsUsername" Grid.Row="3" Grid.Column="1" Text="{Binding Username}" />
 
                     <Label Grid.Row="4" FontAttributes="Bold" Text="Password" />
-                    <Label Grid.Row="4" Grid.Column="1" Text="{Binding Password}" />
+                    <Label AutomationId="MailSettingsPassword" Grid.Row="4" Grid.Column="1" Text="{Binding Password}" />
 
                     <Label Grid.Row="5" FontAttributes="Bold" Text="From name" />
-                    <Label Grid.Row="5" Grid.Column="1" Text="{Binding FromDisplayName}" />
+                    <Label AutomationId="MailSettingsFromDisplayName" Grid.Row="5" Grid.Column="1" Text="{Binding FromDisplayName}" />
                 </Grid>
             </Frame>
 
             <Button
+                AutomationId="MailSettingsTestConnectionButton"
                 BackgroundColor="{AppThemeBinding Light=#4CAF50,
                                                   Dark=#22C55E}"
                 Command="{Binding TestConnectionCommand}"

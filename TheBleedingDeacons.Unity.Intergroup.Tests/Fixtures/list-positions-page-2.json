@@ -1,0 +1,38 @@
+{
+    "request": {
+        "method": "GET",
+        "path": "/integrity/v1/positions",
+        "permissions": [
+            "positions:read"
+        ],
+        "query": {
+            "page": 2,
+            "per_page": 2
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": [
+                {
+                    "id": 303,
+                    "long_name": "",
+                    "short_description": "Secretary",
+                    "summary": "",
+                    "email": "",
+                    "minimum_sobriety": 0,
+                    "term_years": 0,
+                    "link": "",
+                    "updated": "2026-01-02T03:04:05.000Z"
+                }
+            ],
+            "meta": {
+                "total": 3,
+                "page": 2,
+                "per_page": 2,
+                "total_pages": 2
+            }
+        }
+    }
+}

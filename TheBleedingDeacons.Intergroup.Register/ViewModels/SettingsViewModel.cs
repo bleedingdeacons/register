@@ -1,6 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.EntityFrameworkCore;
 using Serilog;
 using System.Globalization;
 using System.Threading.Tasks;
@@ -11,7 +10,6 @@ using TheBleedingDeacons.Intergroup.Register.Services.Interfaces;
 using TheBleedingDeacons.Intergroup.Register.Support;
 using TheBleedingDeacons.Intergroup.Register.Views;
 using TheBleedingDeacons.Inventory;
-using TheBleedingDeacons.Unity.Intergroup.Data;
 
 namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 {
@@ -19,8 +17,12 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<SettingsViewModel>();
 
-		private readonly IConfigurationService _configService;
-		private readonly IDbContextFactory<UnityDbContext> _dbContextFactory;
+		private readonly ITabletSettings _tablet;
+		private readonly IAttendanceSettings _attendance;
+		private readonly IComplianceSettings _compliance;
+		private readonly IUnitySettings _unity;
+		private readonly ILogShippingSettings _logShipping;
+		private readonly LocalRecords _localRecords;
 		private readonly RegistrationEventLog _eventLog;
 		private readonly ComplianceEventLog _complianceLog;
 		private readonly UnitySiteGuard _siteGuard;
@@ -148,8 +150,12 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		public string BuildSummary => BuildInfo.Summary;
 
 		public SettingsViewModel(
-			IConfigurationService configService,
-			IDbContextFactory<UnityDbContext> dbContextFactory,
+			ITabletSettings tablet,
+			IAttendanceSettings attendance,
+			IComplianceSettings compliance,
+			IUnitySettings unity,
+			ILogShippingSettings logShipping,
+			LocalRecords localRecords,
 			RegistrationEventLog eventLog,
 			ComplianceEventLog complianceLog,
 			UnitySiteGuard siteGuard,
@@ -157,8 +163,12 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			IScrutinyClient scrutinyClient,
 			IPrivacyPolicyCache privacyPolicyCache)
 		{
-			_configService = configService;
-			_dbContextFactory = dbContextFactory;
+			_tablet = tablet;
+			_attendance = attendance;
+			_compliance = compliance;
+			_unity = unity;
+			_logShipping = logShipping;
+			_localRecords = localRecords;
 			_eventLog = eventLog;
 			_complianceLog = complianceLog;
 			_siteGuard = siteGuard;
@@ -169,13 +179,13 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 			// Seed the editable copy with whatever's currently in effect (either
 			// the user-set value or the auto-default), and capture the auto-default
 			// separately so we can show it as an Entry placeholder.
-			DeviceLabel = _configService.DeviceLabel;
-			DeviceLabelPlaceholder = _configService.DeviceLabel;
+			DeviceLabel = _tablet.DeviceLabel;
+			DeviceLabelPlaceholder = _tablet.DeviceLabel;
 
 			// The compliance contact, from Freedom. Read-only.
-			ComplianceEmail = string.IsNullOrWhiteSpace(_configService.ComplianceEmail)
+			ComplianceEmail = string.IsNullOrWhiteSpace(_compliance.ComplianceEmail)
 				? "Not set"
-				: _configService.ComplianceEmail;
+				: _compliance.ComplianceEmail;
 
 			// Load the cached privacy policy synchronously — Preferences
 			// is a synchronous KVS so there's no async work to fire-and-
@@ -196,15 +206,15 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		{
 			try
 			{
-				_configService.SetDeviceLabel(DeviceLabel);
+				_tablet.SetDeviceLabel(DeviceLabel);
 
 				// Rebuild Log.Logger so the enricher picks up the new value.
 				// Every rebuild re-reads the label from Preferences.
-				_logShipper.Ship(_configService.GetBetterStackConfiguration());
+				_logShipper.Ship(_logShipping.GetBetterStackConfiguration());
 
 				// Reflect what's actually in effect now (auto-default if the
 				// user cleared the field).
-				var effective = _configService.DeviceLabel;
+				var effective = _tablet.DeviceLabel;
 				DeviceLabel = effective;
 				DeviceLabelPlaceholder = effective;
 
@@ -427,7 +437,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. Reads/writes the
-		/// underlying Preference via IConfigurationService so the value
+		/// underlying Preference via IAttendanceSettings so the value
 		/// is shared with AttendanceService without any additional plumbing.
 		/// Not an [ObservableProperty] because the backing store is
 		/// Preferences, not a field — we don't need an INotifyPropertyChanged
@@ -435,11 +445,11 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// </summary>
 		public bool IsRegistrationEventLogEnabled
 		{
-			get => _configService.IsRegistrationEventLogEnabled;
+			get => _attendance.IsRegistrationEventLogEnabled;
 			set
 			{
-				if (_configService.IsRegistrationEventLogEnabled == value) return;
-				_configService.SetRegistrationEventLogEnabled(value);
+				if (_attendance.IsRegistrationEventLogEnabled == value) return;
+				_attendance.SetRegistrationEventLogEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -448,17 +458,17 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// Two-way bound to a Switch on SettingsPage. When on, registering a
 		/// group via the Verify flow also registers any intergroup position
 		/// held by one of its members. See
-		/// <see cref="IConfigurationService.IsAutoRegisterPositionsOnGroupEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsAutoRegisterPositionsOnGroupEnabled"/>.
 		/// Same "no local backing field" approach as the event log toggle:
 		/// Preferences is the source of truth.
 		/// </summary>
 		public bool IsAutoRegisterPositionsOnGroupEnabled
 		{
-			get => _configService.IsAutoRegisterPositionsOnGroupEnabled;
+			get => _attendance.IsAutoRegisterPositionsOnGroupEnabled;
 			set
 			{
-				if (_configService.IsAutoRegisterPositionsOnGroupEnabled == value) return;
-				_configService.SetAutoRegisterPositionsOnGroupEnabled(value);
+				if (_attendance.IsAutoRegisterPositionsOnGroupEnabled == value) return;
+				_attendance.SetAutoRegisterPositionsOnGroupEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -469,17 +479,17 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// "No" opens that GSR's edit form directly (skipping the picker), and
 		/// tapping "Finished" on that edit form auto-registers attendance on
 		/// return. See
-		/// <see cref="IConfigurationService.IsSingleGsrShortcutEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsSingleGsrShortcutEnabled"/>.
 		/// Same "no local backing field" approach as the other toggles:
 		/// Preferences is the source of truth.
 		/// </summary>
 		public bool IsSingleGsrShortcutEnabled
 		{
-			get => _configService.IsSingleGsrShortcutEnabled;
+			get => _attendance.IsSingleGsrShortcutEnabled;
 			set
 			{
-				if (_configService.IsSingleGsrShortcutEnabled == value) return;
-				_configService.SetSingleGsrShortcutEnabled(value);
+				if (_attendance.IsSingleGsrShortcutEnabled == value) return;
+				_attendance.SetSingleGsrShortcutEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -489,18 +499,18 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// Position page shows an "+ Add" button that lets operators create
 		/// new holders for the position directly. When off, the button is
 		/// hidden — holders can only be created via the Unity API. See
-		/// <see cref="IConfigurationService.IsAddPositionHolderEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsAddPositionHolderEnabled"/>.
 		/// Defaults to off — fresh installs hide the button.
 		/// Same "no local backing field" approach as the other toggles:
 		/// Preferences is the source of truth.
 		/// </summary>
 		public bool IsAddPositionHolderEnabled
 		{
-			get => _configService.IsAddPositionHolderEnabled;
+			get => _attendance.IsAddPositionHolderEnabled;
 			set
 			{
-				if (_configService.IsAddPositionHolderEnabled == value) return;
-				_configService.SetAddPositionHolderEnabled(value);
+				if (_attendance.IsAddPositionHolderEnabled == value) return;
+				_attendance.SetAddPositionHolderEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -512,17 +522,17 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <c>PersonalEmail</c> on file. Group registrations dedupe across
 		/// active GSRs and any cascaded position holders, so no member is
 		/// emailed twice from a single tap. See
-		/// <see cref="IConfigurationService.IsWelcomeEmailOnRegistrationEnabled"/>.
+		/// <see cref="IAttendanceSettings.IsWelcomeEmailOnRegistrationEnabled"/>.
 		/// Defaults to off — fresh installs do not send any emails on
 		/// registration until an operator turns this on.
 		/// </summary>
 		public bool IsWelcomeEmailOnRegistrationEnabled
 		{
-			get => _configService.IsWelcomeEmailOnRegistrationEnabled;
+			get => _attendance.IsWelcomeEmailOnRegistrationEnabled;
 			set
 			{
-				if (_configService.IsWelcomeEmailOnRegistrationEnabled == value) return;
-				_configService.SetWelcomeEmailOnRegistrationEnabled(value);
+				if (_attendance.IsWelcomeEmailOnRegistrationEnabled == value) return;
+				_attendance.SetWelcomeEmailOnRegistrationEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -530,16 +540,16 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. When on, every button on
 		/// the registration workflow plays a short click as it is tapped. See
-		/// <see cref="IConfigurationService.IsButtonSoundEnabled"/> and
+		/// <see cref="ITabletSettings.IsButtonSoundEnabled"/> and
 		/// <see cref="Services.ClickSound"/>. Defaults to on.
 		/// </summary>
 		public bool IsButtonSoundEnabled
 		{
-			get => _configService.IsButtonSoundEnabled;
+			get => _tablet.IsButtonSoundEnabled;
 			set
 			{
-				if (_configService.IsButtonSoundEnabled == value) return;
-				_configService.SetButtonSoundEnabled(value);
+				if (_tablet.IsButtonSoundEnabled == value) return;
+				_tablet.SetButtonSoundEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -547,16 +557,16 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. When on, Administration
 		/// and Settings ask for the tablet's screen code. See
-		/// <see cref="IConfigurationService.IsScreenCodeRequired"/> and
+		/// <see cref="ITabletSettings.IsScreenCodeRequired"/> and
 		/// <see cref="OperatorLock"/>. Defaults to on.
 		/// </summary>
 		public bool IsScreenCodeRequired
 		{
-			get => _configService.IsScreenCodeRequired;
+			get => _tablet.IsScreenCodeRequired;
 			set
 			{
-				if (_configService.IsScreenCodeRequired == value) return;
-				_configService.SetScreenCodeRequired(value);
+				if (_tablet.IsScreenCodeRequired == value) return;
+				_tablet.SetScreenCodeRequired(value);
 				OnPropertyChanged();
 			}
 		}
@@ -564,16 +574,16 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		/// <summary>
 		/// Two-way bound to a Switch on SettingsPage. When on, everything is
 		/// logged from Debug up. See
-		/// <see cref="IConfigurationService.IsDebugLoggingEnabled"/>. Defaults
+		/// <see cref="ITabletSettings.IsDebugLoggingEnabled"/>. Defaults
 		/// to on.
 		/// </summary>
 		public bool IsDebugLoggingEnabled
 		{
-			get => _configService.IsDebugLoggingEnabled;
+			get => _tablet.IsDebugLoggingEnabled;
 			set
 			{
-				if (_configService.IsDebugLoggingEnabled == value) return;
-				_configService.SetDebugLoggingEnabled(value);
+				if (_tablet.IsDebugLoggingEnabled == value) return;
+				_tablet.SetDebugLoggingEnabled(value);
 				OnPropertyChanged();
 			}
 		}
@@ -650,8 +660,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 				IsPurging = true;
 				ShowPurgeStatus("Resetting device...", false);
 
-				using var dbContext = _dbContextFactory.CreateDbContext();
-				await dbContext.PurgeDatabaseAsync();
+				await _localRecords.PurgeAsync();
 
 				// Clear the active intergroup meeting selection. The
 				// meeting ID is stored in Preferences and refers to a
@@ -661,7 +670,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 				// log deletion below: the DB purge has already succeeded.
 				try
 				{
-					await _configService.SaveActiveIntergroupMeetingAsync(null);
+					await _unity.SaveActiveIntergroupMeetingAsync(null);
 				}
 				catch (Exception ex)
 				{

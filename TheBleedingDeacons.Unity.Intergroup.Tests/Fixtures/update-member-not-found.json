@@ -1,0 +1,23 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/integrity/v1/members/999/update",
+        "permissions": [
+            "members:write",
+            "members:clear"
+        ],
+        "body": {
+            "anonymous_name": "Nobody"
+        }
+    },
+    "response": {
+        "status": 404,
+        "body": {
+            "success": false,
+            "error": {
+                "code": "not_found",
+                "message": "Member not found"
+            }
+        }
+    }
+}

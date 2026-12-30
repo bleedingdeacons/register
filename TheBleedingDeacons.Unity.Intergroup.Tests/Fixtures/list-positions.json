@@ -1,0 +1,60 @@
+{
+    "request": {
+        "method": "GET",
+        "path": "/integrity/v1/positions",
+        "permissions": [
+            "positions:read"
+        ],
+        "query": {
+            "page": 1,
+            "per_page": 500
+        }
+    },
+    "response": {
+        "status": 200,
+        "body": {
+            "success": true,
+            "data": [
+                {
+                    "id": 301,
+                    "long_name": "Treasurer of the Intergroup",
+                    "short_description": "Treasurer",
+                    "summary": "Looks after the accounts.",
+                    "email": "treasurer@example.org",
+                    "minimum_sobriety": 3,
+                    "term_years": 2,
+                    "link": "https://example.org/positions/treasurer/",
+                    "updated": "2026-02-01T08:00:00.000Z"
+                },
+                {
+                    "id": 302,
+                    "long_name": "",
+                    "short_description": "Archivist",
+                    "summary": "",
+                    "email": "",
+                    "minimum_sobriety": 0,
+                    "term_years": 0,
+                    "link": "",
+                    "updated": "2026-01-02T03:04:05.000Z"
+                },
+                {
+                    "id": 303,
+                    "long_name": "",
+                    "short_description": "Secretary",
+                    "summary": "",
+                    "email": "",
+                    "minimum_sobriety": 0,
+                    "term_years": 0,
+                    "link": "",
+                    "updated": "2026-01-02T03:04:05.000Z"
+                }
+            ],
+            "meta": {
+                "total": 3,
+                "page": 1,
+                "per_page": 500,
+                "total_pages": 1
+            }
+        }
+    }
+}

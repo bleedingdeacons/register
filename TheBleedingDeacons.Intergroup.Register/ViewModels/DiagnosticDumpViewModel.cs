@@ -168,6 +168,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
                 // A snapshot rather than the file itself: the database runs in
                 // WAL mode, and a copy of the .db alone misses whatever has not
                 // been checkpointed yet. See DatabaseSnapshot.
+                string savedAs;
                 var snapshot = Path.Combine(FileSystem.CacheDirectory, $"{Guid.NewGuid():N}.db");
                 try
                 {
@@ -175,14 +176,14 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 
                     // Through the same path as the logs: on Android 10+ a raw
                     // File.Copy into public Downloads is not allowed at all.
-                    await PublishToDownloadsAsync(snapshot, backupFileName, "application/vnd.sqlite3");
+                    savedAs = await PublishToDownloadsAsync(snapshot, backupFileName, "application/vnd.sqlite3");
                 }
                 finally
                 {
                     File.Delete(snapshot);
                 }
 
-                StatusMessage = $"Backup completed successfully!\nSaved to {ExportFolderLabel}/{backupFileName}";
+                StatusMessage = $"Backup completed successfully!\nSaved to {ExportFolderLabel}/{savedAs}";
 
                 // Save the backup date
                 SaveLastBackupDate();
@@ -278,7 +279,11 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
         /// hands back a stream rather than a filename. Older releases keep the
         /// direct-path behaviour, gated on the legacy storage permission.</para>
         /// </summary>
-        private static async Task PublishToDownloadsAsync(string sourcePath, string targetFileName, string mimeType)
+        /// <returns>
+        /// The name the file was given. MediaStore may change the one asked for:
+        /// Android 15 saves a database called "x.db" as "x.db.sqlite".
+        /// </returns>
+        private static async Task<string> PublishToDownloadsAsync(string sourcePath, string targetFileName, string mimeType)
         {
 #if ANDROID
             if (OperatingSystem.IsAndroidVersionAtLeast(29))
@@ -313,7 +318,9 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
                 values.Clear();
                 values.Put(Android.Provider.MediaStore.IMediaColumns.IsPending, 0);
                 resolver.Update(uri, values, null, null);
-                return;
+
+                using var saved = resolver.Query(uri, [Android.Provider.MediaStore.IMediaColumns.DisplayName], null, null, null);
+                return saved?.MoveToFirst() == true ? saved.GetString(0) ?? targetFileName : targetFileName;
             }
 
             // API 21–28: direct path, but WRITE_EXTERNAL_STORAGE is a runtime
@@ -347,6 +354,7 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
             using var input = OpenSharedRead(sourcePath);
             using var output = File.Create(Path.Combine(targetDirectory, targetFileName));
             await input.CopyToAsync(output);
+            return targetFileName;
         }
 
         /// <summary>

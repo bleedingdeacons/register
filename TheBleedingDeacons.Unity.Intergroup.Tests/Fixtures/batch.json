@@ -1,0 +1,132 @@
+{
+    "request": {
+        "method": "POST",
+        "path": "/batch/v1",
+        "permissions": [
+            "intergroup-meetings:write",
+            "members:write",
+            "members:clear"
+        ],
+        "body": {
+            "validation": "normal",
+            "requests": [
+                {
+                    "method": "POST",
+                    "path": "/integrity/v1/members/create",
+                    "body": {
+                        "anonymous_name": "Kim B",
+                        "personal_email": "kim@example.org",
+                        "mobile_number": "07700 900789",
+                        "landline_number": "0117 496 0789",
+                        "preferred_contact": "Landline",
+                        "home_group_id": 102,
+                        "is_gsr": true,
+                        "intergroup_position_id": 302,
+                        "intergroup_position_rotation": "2029-07-01"
+                    }
+                },
+                {
+                    "method": "POST",
+                    "path": "/integrity/v1/intergroup-meetings/502/register-group",
+                    "body": {
+                        "group_id": 101,
+                        "member_id": 401,
+                        "gsr_name": "Alex T",
+                        "gsr_proxy": true,
+                        "gsr_proxy_name": "Pat P"
+                    }
+                },
+                {
+                    "method": "POST",
+                    "path": "/integrity/v1/intergroup-meetings/501/register-officer",
+                    "body": {
+                        "officer_id": 401,
+                        "position_name": "Treasurer",
+                        "officer_name": "Alex T"
+                    }
+                }
+            ]
+        }
+    },
+    "response": {
+        "status": 207,
+        "body": {
+            "responses": [
+                {
+                    "body": {
+                        "success": true,
+                        "data": {
+                            "id": 403,
+                            "anonymous_name": "Kim B",
+                            "personal_email": "kim@example.org",
+                            "mobile_number": "07700 900789",
+                            "landline_number": "0117 496 0789",
+                            "preferred_contact": "Landline",
+                            "show_anonymous_name": false,
+                            "show_member_profile": false,
+                            "anonymous_profile": "",
+                            "home_group_id": 102,
+                            "home_group_name": "Harbour Newcomers",
+                            "is_gsr": true,
+                            "meeting_po": "",
+                            "intergroup_position_id": 302,
+                            "intergroup_position_name": "",
+                            "intergroup_position_rotation": "2029-07-01",
+                            "gdpr_compliance": {
+                                "accepted": false,
+                                "accepted_at": "",
+                                "version": "",
+                                "method": "",
+                                "statement": ""
+                            },
+                            "link": "https://example.test/?p=403",
+                            "updated": "2026-07-01T18:30:05.000Z"
+                        }
+                    },
+                    "status": 201,
+                    "headers": {
+                        "X-RateLimit-Limit": 1000,
+                        "X-RateLimit-Remaining": 999,
+                        "X-RateLimit-Reset": 1790000000
+                    }
+                },
+                {
+                    "body": {
+                        "success": true,
+                        "data": {
+                            "intergroup_meeting_id": 502,
+                            "group_id": 101,
+                            "member_id": 401,
+                            "meeting_group": "Riverside Thursday",
+                            "gsr_name": "Alex T",
+                            "gsr_proxy": true,
+                            "gsr_proxy_name": "Pat P",
+                            "registered": true
+                        }
+                    },
+                    "status": 201,
+                    "headers": {
+                        "X-RateLimit-Limit": 1000,
+                        "X-RateLimit-Remaining": 999,
+                        "X-RateLimit-Reset": 1790000000
+                    }
+                },
+                {
+                    "body": {
+                        "success": false,
+                        "error": {
+                            "code": "already_registered",
+                            "message": "Officer is already registered for this intergroup meeting"
+                        }
+                    },
+                    "status": 409,
+                    "headers": {
+                        "X-RateLimit-Limit": 1000,
+                        "X-RateLimit-Remaining": 999,
+                        "X-RateLimit-Reset": 1790000000
+                    }
+                }
+            ]
+        }
+    }
+}

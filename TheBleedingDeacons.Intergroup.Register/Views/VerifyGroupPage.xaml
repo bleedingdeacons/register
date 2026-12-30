@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="TheBleedingDeacons.Intergroup.Register.Views.VerifyGroupPage"
+    AutomationId="VerifyGroupPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:controls="clr-namespace:TheBleedingDeacons.Intergroup.Register.Controls"
@@ -44,6 +45,7 @@
                     <Grid IsVisible="{Binding HasActiveGsrs}">
                         <CollectionView
                             x:Name="ActiveGsrsCollectionView"
+                            AutomationId="VerifyGroupGsrList"
                             HeightRequest="360"
                             HorizontalOptions="Center"
                             ItemsSource="{Binding ActiveGsrs}"
@@ -72,6 +74,7 @@
                         <!--  Scroll chevrons  -->
                         <Button
                             x:Name="ActiveGsrsScrollLeftButton"
+                            AutomationId="VerifyGroupScrollLeftButton"
                             Margin="8,0,0,0"
                             Padding="0"
                             BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -89,6 +92,7 @@
                             WidthRequest="44" />
                         <Button
                             x:Name="ActiveGsrsScrollRightButton"
+                            AutomationId="VerifyGroupScrollRightButton"
                             Margin="0,0,8,0"
                             Padding="0"
                             BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
@@ -107,7 +111,7 @@
                     </Grid>
 
                     <!--  Empty state card  -->
-                    <Border IsVisible="{Binding HasActiveGsrs, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource M3CardStyle}">
+                    <Border AutomationId="VerifyGroupEmptyState" IsVisible="{Binding HasActiveGsrs, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource M3CardStyle}">
                         <VerticalStackLayout
                             Padding="12"
                             HorizontalOptions="Center"
@@ -147,6 +151,7 @@
                                     VerticalOptions="Center" />
                                 <CheckBox
                                     x:Name="StandingInCheckBox"
+                                    AutomationId="VerifyGroupStandingInCheckBox"
                                     IsChecked="{Binding StandingIn, Mode=TwoWay}"
                                     VerticalOptions="Center" />
                             </HorizontalStackLayout>
@@ -164,6 +169,7 @@
                                     Text="Your Name" />
                                 <controls:InteractiveEntry
                                     x:Name="StandingInNameEntry"
+                                    AutomationId="VerifyGroupStandingInNameEntry"
                                     BackgroundColor="{AppThemeBinding Light={StaticResource Surface},
                                                                       Dark={StaticResource Gray800}}"
                                     FontSize="16"
@@ -213,12 +219,14 @@
                         ColumnDefinitions="*,*"
                         ColumnSpacing="12">
                         <Button
+                            AutomationId="VerifyGroupNoButton"
                             Grid.Column="0"
                             Command="{Binding NoCommand}"
                             HorizontalOptions="Fill"
                             Style="{StaticResource M3SecondaryButtonStyle}"
                             Text="{Binding NoButtonText}" />
                         <Button
+                            AutomationId="VerifyGroupYesButton"
                             Grid.Column="1"
                             Command="{Binding YesCommand}"
                             HorizontalOptions="Fill"
@@ -231,6 +239,7 @@
                 <!--  No active GSRs: single Sign-up button, half-width, centred — styled like the Yes button  -->
                 <Grid ColumnDefinitions="*,2*,*" IsVisible="{Binding HasActiveGsrs, Converter={StaticResource InvertedBoolConverter}}">
                     <Button
+                        AutomationId="VerifyGroupSignUpButton"
                         Grid.Column="1"
                         Command="{Binding NoCommand}"
                         HorizontalOptions="Fill"

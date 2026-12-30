@@ -1,0 +1,21 @@
+{
+    "request": {
+        "method": "GET",
+        "path": "/integrity/v1/positions",
+        "permissions": null,
+        "query": {
+            "page": 1,
+            "per_page": 500
+        }
+    },
+    "response": {
+        "status": 401,
+        "body": {
+            "code": "missing_api_key",
+            "message": "API key is required. Provide it in the Authorization header as: Bearer <api_key>",
+            "data": {
+                "status": 401
+            }
+        }
+    }
+}

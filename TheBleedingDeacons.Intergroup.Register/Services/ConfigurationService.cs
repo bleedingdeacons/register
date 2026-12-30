@@ -20,7 +20,14 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	/// <para>What stays here is the tablet's own: the feature switches, the
 	/// device label and the active intergroup meeting, in Preferences.</para>
 	/// </summary>
-	public class ConfigurationService : IConfigurationService
+	public class ConfigurationService :
+		ISmtpSettings,
+		IUnitySettings,
+		ILogShippingSettings,
+		IAttendanceSettings,
+		IComplianceSettings,
+		ITabletSettings,
+		ISettingsCache
 	{
 		private static readonly ILogger Logger = AppLogger.ForContext<ConfigurationService>();
 
@@ -38,22 +45,28 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 
 		// Null when the build names no Freedom site, or off Android. Every
 		// credential and endpoint is then empty. See FreedomSettings.
-		private readonly FreedomClient? _freedom;
+		private readonly Func<string, string?>? _managed;
 
 		private SmtpConfiguration? _cachedSmtpConfig;
 		private UnityConfiguration? _cachedUnityConfig;
 		private BetterStackConfiguration? _cachedBetterStackConfig;
 
 		public ConfigurationService()
-			: this(null)
+			: this((FreedomClient?)null)
 		{
 		}
 
 		public ConfigurationService(FreedomClient? freedom)
+			: this(freedom is null ? null : new Func<string, string?>(freedom.Get))
 		{
-			_freedom = freedom;
+		}
 
-			if (_freedom is null)
+		/// <param name="managed">Where the managed settings come from: Freedom, or a UI-test build's own.</param>
+		internal ConfigurationService(Func<string, string?>? managed)
+		{
+			_managed = managed;
+
+			if (_managed is null)
 			{
 				Logger.Warning("No Freedom client: this tablet has no SMTP, Unity or Better Stack settings");
 			}
@@ -62,7 +75,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 		}
 
 		/// <summary>The value Freedom holds for a key, or null when it holds none.</summary>
-		private string? Managed(string key) => _freedom?.Get(key);
+		private string? Managed(string key) => _managed?.Invoke(key);
 
 		// =================================================================
 		// SMTP, Unity, Better Stack, compliance contact — Freedom only

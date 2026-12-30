@@ -16,6 +16,14 @@ public sealed class ComplianceSteps(World world)
 		return world.Compliance.RecordAcceptance(world.LoadMember(name), policy.Version, policy.Policy);
 	}
 
+	[Given(@"^""([^""]*)"" accepted the privacy policy at ""([^""]*)""$")]
+	public Task AcceptedAt(string name, DateTimeOffset at)
+	{
+		var policy = world.Policy.Cached.ShouldNotBeNull();
+		return world.Compliance.RecordAcceptance(
+			world.LoadMember(name), policy.Version, policy.Policy, acceptedAtUtc: at.UtcDateTime);
+	}
+
 	[When(@"^""([^""]*)"" withdraws their consent$")]
 	public Task Withdraws(string name) => world.Compliance.RecordRevocation(world.LoadMember(name));
 
