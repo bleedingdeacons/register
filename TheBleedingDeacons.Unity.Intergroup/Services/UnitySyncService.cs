@@ -310,8 +310,6 @@ public class UnitySyncService
 		{
 			Id = m.Id,
 			AnonymousName = m.AnonymousName,
-			PrivateName = NullIfEmpty(m.PrivateName),
-			Email = NullIfEmpty(m.Email),
 			PersonalEmail = NullIfEmpty(m.PersonalEmail),
 			MobileNumber = NullIfEmpty(m.MobileNumber),
 			IsGsr = m.IsGsr,

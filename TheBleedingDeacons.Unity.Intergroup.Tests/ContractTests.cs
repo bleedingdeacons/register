@@ -109,8 +109,8 @@ public sealed class ContractTests : IDisposable
 	}
 
 	/// <summary>
-	/// Columns the sync fills from fields Integrity never sends. Recorded as
-	/// they are, not as they should be: when one is fixed, this should fail.
+	/// Columns with nothing to fill them: Integrity sends neither value. They
+	/// are recorded as they are; removing them changes the tablet's database.
 	/// </summary>
 	[Fact]
 	public async Task Some_Columns_Are_Never_Filled()
