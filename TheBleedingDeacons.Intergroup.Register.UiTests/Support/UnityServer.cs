@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using TheBleedingDeacons.Intergroup.Register.Models;
@@ -93,8 +94,11 @@ public sealed class UnityServer : IDisposable
 		using var request = new HttpRequestMessage(new HttpMethod(context.Request.HttpMethod), context.Request.Url);
 		if (context.Request.HasEntityBody)
 		{
-			using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
-			request.Content = new StringContent(await reader.ReadToEndAsync(), Encoding.UTF8, "application/json");
+			// Passed on byte for byte, as it was sent.
+			using var body = new MemoryStream();
+			await context.Request.InputStream.CopyToAsync(body);
+			request.Content = new ByteArrayContent(body.ToArray());
+			request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
 		}
 
 		using var response = await _unity.SendAsync(request, CancellationToken.None);
