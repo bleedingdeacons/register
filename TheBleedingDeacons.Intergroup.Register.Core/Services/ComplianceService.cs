@@ -21,7 +21,8 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 	///           acceptance tap and the next reconcile.
 	///      The DB is written first; if its write fails, the log is
 	///      never touched, so we cannot end up with a logged acceptance
-	///      that was never applied.
+	///      that was never applied, and the call throws: the caller must
+	///      not go on as though the member's choice had been kept.
 	///
 	///   2. The log is gated by
 	///      <see cref="IComplianceSettings.IsComplianceEventLogEnabled"/>;
@@ -145,12 +146,12 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 		/// flow. Writes the DB first, then the log, then (acceptance path
 		/// only) queues a confirmation email. The log write is best-effort —
 		/// a logging failure is logged but does not bubble up, because the
-		/// DB is the authoritative record. A DB failure is logged and
-		/// returns silently without touching the log or the email queue,
-		/// because a logged-but-not-applied entry would be resurrected
-		/// on next startup as if it had succeeded, and an email confirming
-		/// an acceptance that wasn't recorded would be worse than no email
-		/// at all.
+		/// DB is the authoritative record. A DB failure, or a member the DB
+		/// does not have, is thrown without touching the log or the email
+		/// queue, because a logged-but-not-applied entry would be
+		/// resurrected on next startup as if it had succeeded, and an email
+		/// confirming an acceptance that wasn't recorded would be worse than
+		/// no email at all.
 		/// </summary>
 		private async Task ApplyAsync(
 			int memberId,
@@ -203,7 +204,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 			// fields (PersonalEmail, AnonymousName) we'll need for the
 			// confirmation email later in the same call, so we keep a
 			// reference rather than re-fetching after the write.
-			Member? persistedMember = null;
+			Member persistedMember;
 			try
 			{
 				await using var dbContext = await _dbContextFactory.CreateDbContextAsync(ct);
@@ -211,8 +212,7 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 				var member = await dbContext.Members.FindAsync(new object[] { memberId }, ct);
 				if (member is null)
 				{
-					Logger.Warning("Compliance: member {MemberId} not found", memberId);
-					return;
+					throw new InvalidOperationException($"Member {memberId} is not in the tablet's database.");
 				}
 
 				member.GdprAccepted = accepted;
@@ -245,8 +245,8 @@ namespace TheBleedingDeacons.Intergroup.Register.Services
 			}
 			catch (Exception ex)
 			{
-				Logger.Warning(ex, "Failed to persist compliance state for member {MemberId}", memberId);
-				return;
+				// Not logged here: the caller has to act on it, and logs it.
+				throw new InvalidOperationException($"Could not save the consent of member {memberId}.", ex);
 			}
 
 			// ── Durability layer: append-only log (feature-gated) ───

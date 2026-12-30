@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Reqnroll;
 using Shouldly;
 using TheBleedingDeacons.Intergroup.Register.Specs.Support;
@@ -82,6 +83,10 @@ public sealed class ComplianceSteps(World world)
 				member.GdprAcceptancePolicyId = null;
 			}
 		});
+
+	/// <summary>Reads still work, as they do on a full or read-only disk.</summary>
+	[Given(@"^the tablet's database cannot be written to$")]
+	public void ReadOnly() => world.Change(db => db.Database.ExecuteSqlRaw("PRAGMA query_only = ON"));
 
 	[When(@"^the compliance log is replayed$")]
 	public async Task Replay()

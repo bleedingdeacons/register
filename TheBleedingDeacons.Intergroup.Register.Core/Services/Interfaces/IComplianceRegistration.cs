@@ -16,6 +16,9 @@ namespace TheBleedingDeacons.Intergroup.Register.Services.Interfaces
 	///
 	/// Implementations must work fully offline — see
 	/// <see cref="Services.ComplianceService"/> for the durability model.
+	///
+	/// Both calls throw when the choice could not be saved. Returning
+	/// normally means it was.
 	/// </summary>
 	public interface IComplianceRegistration
 	{

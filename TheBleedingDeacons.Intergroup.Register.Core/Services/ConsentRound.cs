@@ -19,6 +19,12 @@ public enum ConsentOutcome
 
 	/// <summary>The cached policy has no body text, so nobody was asked.</summary>
 	EmptyPolicy,
+
+	/// <summary>
+	/// A member accepted but the acceptance could not be saved. Nobody after
+	/// them was asked, and the registration stops.
+	/// </summary>
+	NotRecorded,
 }
 
 /// <summary>
@@ -42,10 +48,10 @@ public enum ConsentOutcome
 /// rather than one batch time. So a decline part-way through leaves the
 /// acceptances before it recorded: those members did agree.</para>
 ///
-/// <para><b>A failure to record does not stop the round.</b> The member
-/// consented in front of the operator, so that is honoured and the next
-/// member is asked. ComplianceService swallows its own database errors, so
-/// a throw reaching here would be unusual.</para>
+/// <para><b>A failure to record stops the round</b>, and with it the
+/// registration. The member did agree, but nothing would show it: the
+/// attendance would go in with no consent behind it, and no one would know
+/// to ask again. The operator is told instead, and can press Yes again.</para>
 /// </summary>
 public sealed class ConsentRound
 {
@@ -139,9 +145,10 @@ public sealed class ConsentRound
 			}
 			catch (Exception ex)
 			{
-				Logger.Warning(ex,
-					"Failed to record GDPR acceptance for member {MemberId} ({Name})",
+				Logger.Error(ex,
+					"Failed to record GDPR acceptance for member {MemberId} ({Name}); stopping the registration",
 					member.Id, member.AnonymousName);
+				return ConsentOutcome.NotRecorded;
 			}
 		}
 

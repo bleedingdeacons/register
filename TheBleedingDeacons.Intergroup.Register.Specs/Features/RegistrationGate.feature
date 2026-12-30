@@ -87,6 +87,16 @@ Feature: Who may be registered
       And "Ann B" has accepted version "2.1"
       But "Cal D" was not asked
 
+    Scenario: An acceptance the tablet cannot save stops the round
+      Given "Ann B" is a GSR of "Monday Step" with the email "ann@example.org"
+      And "Bob C" is a GSR of "Monday Step"
+      And the tablet's database cannot be written to
+      When consent is sought from the GSRs of "Monday Step"
+      Then consent was given but could not be saved
+      And "Bob C" was not asked
+      And the compliance log is empty
+      And nobody is emailed
+
     Scenario: With no policy on the tablet, nobody is asked
       Given "Ann B" is a GSR of "Monday Step"
       And there is no cached privacy policy

@@ -238,7 +238,7 @@ public partial class VerifyPositionViewModel : BaseViewModel
 				if (!consentGiven)
 				{
 					Logger.Information(
-						"Position {Position} registration aborted: GDPR consent declined for {Count} holder(s)",
+						"Position {Position} registration aborted: GDPR consent not given, or not recorded, for all of {Count} holder(s)",
 						Position.ShortDescription, unaccepted.Count);
 					return;
 				}

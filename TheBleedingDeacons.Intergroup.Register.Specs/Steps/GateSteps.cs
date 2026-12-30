@@ -79,6 +79,9 @@ public sealed class GateSteps(World world)
 	[Then(@"^consent was refused$")]
 	public void Refused() => world.ConsentOutcome.ShouldBe(ConsentOutcome.Declined);
 
+	[Then(@"^consent was given but could not be saved$")]
+	public void NotRecorded() => world.ConsentOutcome.ShouldBe(ConsentOutcome.NotRecorded);
+
 	[Then(@"^consent could not be sought because there is no policy$")]
 	public void NoPolicy() => world.ConsentOutcome.ShouldBe(ConsentOutcome.NoPolicy);
 

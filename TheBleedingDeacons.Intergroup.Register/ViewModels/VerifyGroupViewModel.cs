@@ -297,7 +297,7 @@ public partial class VerifyGroupViewModel : BaseViewModel
 				if (!consentGiven)
 				{
 					Logger.Information(
-						"Group {GroupName} registration aborted: GDPR consent declined by at least one of {Count} unaccepted GSR(s)",
+						"Group {GroupName} registration aborted: GDPR consent not given, or not recorded, for all of {Count} unaccepted GSR(s)",
 						Group.Name, unaccepted.Count);
 					return;
 				}
@@ -323,7 +323,7 @@ public partial class VerifyGroupViewModel : BaseViewModel
 					if (!consentGiven)
 					{
 						Logger.Information(
-							"Group {GroupName} registration aborted: GDPR consent declined by at least one of {Count} position holder(s)",
+							"Group {GroupName} registration aborted: GDPR consent not given, or not recorded, for all of {Count} position holder(s)",
 							Group.Name, otherHoldersNeedingConsent.Count);
 						return;
 					}
