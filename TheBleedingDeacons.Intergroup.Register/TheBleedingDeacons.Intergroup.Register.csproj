@@ -316,7 +316,7 @@
 		<PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
 	</ItemGroup>
 	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
-		<PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.13" />
+		<PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
 	</ItemGroup>
 	<ItemGroup>
 		<MauiXaml Update="Controls\ClearableEntry.xaml">
