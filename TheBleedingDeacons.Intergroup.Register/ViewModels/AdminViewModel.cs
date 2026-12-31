@@ -209,6 +209,13 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 		public ObservableCollection<IntergroupMeetingRow> Meetings { get; } = new();
 
 		/// <summary>
+		/// True when the last load found no meetings to pick from, so the
+		/// page can say so.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasNoMeetings;
+
+		/// <summary>
 		/// The row currently ticked, or <c>null</c> when nothing is
 		/// selected. Drives <see cref="StartMeetingCommand"/>'s
 		/// CanExecute so the Start Meeting button stays disabled
@@ -789,6 +796,8 @@ namespace TheBleedingDeacons.Intergroup.Register.ViewModels
 				row.PropertyChanged += OnRowSelectionChanged;
 				Meetings.Add(row);
 			}
+
+			HasNoMeetings = Meetings.Count == 0;
 
 			Logger.Information("Loaded {Count} intergroup meetings", meetings.Count);
 		}

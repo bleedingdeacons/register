@@ -136,6 +136,20 @@ public sealed class AdminFlow : UiTest
 	}
 
 	[Fact]
+	public void A_site_with_no_intergroup_meetings_says_so()
+	{
+		Unity.IntergroupMeetings.Clear();
+
+		Tablet.StartFresh();
+		Tablet.Tap("MainAdminButton");
+		Tablet.Tap("AdminLoadUnityButton");
+
+		Tablet.SeeText("No Intergroup Meetings Found");
+		Tablet.See("AdminMeetingListLoadUnityButton");
+		Tablet.SeeEnabled("AdminStartMeetingButton", enabled: false);
+	}
+
+	[Fact]
 	public void Finishing_and_purging_do_nothing_until_they_are_confirmed()
 	{
 		StartMeeting();
