@@ -150,7 +150,7 @@ Android device: registering, editing GSRs and position holders, moving a
 member, the Registrations page, loading, starting, finishing and purging a
 meeting, and the settings, email and diagnostics pages. Each test starts from a
 newly wiped app and an invented intergroup, and most end by checking what
-reached Unity. All 74 take about an hour and a half on the emulator; `-Flow AdminFlow`
+reached Unity. All 75 take about an hour and a half on the emulator; `-Flow AdminFlow`
 runs one group of them.
 
 ```powershell

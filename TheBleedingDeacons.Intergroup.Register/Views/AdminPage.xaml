@@ -221,20 +221,24 @@
 
                         <Label Style="{StaticResource HeaderLabelStyle}" Text="Select Today's Meeting" />
 
+                        <!--
+                            Beside the list rather than its EmptyView: the
+                            page scrolls, so an empty list is given no height
+                            and an EmptyView inside it is never seen.
+                        -->
+                        <VerticalStackLayout Padding="24,40" IsVisible="{Binding HasNoMeetings}">
+                            <Label Style="{StaticResource M3EmptyStateIconStyle}" Text="📅" />
+                            <Label Style="{StaticResource M3EmptyStateTitleStyle}" Text="No Intergroup Meetings Found" />
+                            <Label Style="{StaticResource M3EmptyStateSubtitleStyle}" Text="No meetings were found in the synced data. Check that intergroup meetings exist in Unity, then try again." />
+                            <Button
+                                AutomationId="AdminMeetingListLoadUnityButton"
+                                Margin="0,20,0,0"
+                                Command="{Binding LoadUnityCommand}"
+                                Style="{StaticResource M3PrimaryButtonStyle}"
+                                Text="Load Unity" />
+                        </VerticalStackLayout>
+
                         <CollectionView AutomationId="AdminMeetingList" ItemsSource="{Binding Meetings}" SelectionMode="None">
-                            <CollectionView.EmptyView>
-                                <VerticalStackLayout Padding="24,40" VerticalOptions="Center">
-                                    <Label Style="{StaticResource M3EmptyStateIconStyle}" Text="📅" />
-                                    <Label Style="{StaticResource M3EmptyStateTitleStyle}" Text="No Intergroup Meetings Found" />
-                                    <Label Style="{StaticResource M3EmptyStateSubtitleStyle}" Text="No meetings were found in the synced data. Check that intergroup meetings exist in Unity, then try again." />
-                                    <Button
-                                        AutomationId="AdminMeetingListLoadUnityButton"
-                                        Margin="0,20,0,0"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AdminViewModel}}, Path=LoadUnityCommand, x:DataType=vm:AdminViewModel}"
-                                        Style="{StaticResource M3PrimaryButtonStyle}"
-                                        Text="Load Unity" />
-                                </VerticalStackLayout>
-                            </CollectionView.EmptyView>
                             <CollectionView.ItemsLayout>
                                 <LinearItemsLayout ItemSpacing="0" Orientation="Vertical" />
                             </CollectionView.ItemsLayout>
