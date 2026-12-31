@@ -58,6 +58,62 @@ public sealed class VerifyFlow : UiTest
 		Tablet.SeeEnabled("VerifyGroupYesButton", enabled: true);
 	}
 
+	[Fact]
+	public void A_stand_in_s_name_reaches_Unity()
+	{
+		StartMeeting();
+		OpenGroup(Riverside);
+		Tablet.Tap("VerifyGroupStandingInCheckBox");
+		Tablet.Type("VerifyGroupStandingInNameEntry", "Pat N");
+		Tablet.Tap("VerifyGroupYesButton");
+		Tablet.See("MainPage");
+
+		FinishMeeting();
+		var registered = Sent("/register-group");
+		registered.Bool("gsr_proxy").ShouldBe(true);
+		registered.Str("gsr_proxy_name").ShouldBe("Pat N");
+	}
+
+	[Fact]
+	public void A_GSR_s_email_and_phone_show_only_while_Reveal_is_held()
+	{
+		StartMeeting();
+		OpenGroup(Riverside);
+
+		SeeHeldBack("GroupMemberCard", JoId);
+	}
+
+	[Fact]
+	public void An_officer_s_email_and_phone_show_only_while_Reveal_is_held()
+	{
+		StartMeeting();
+		OpenPosition(TreasurerLongName);
+
+		Tablet.SeeText("PositionMemberCardRotation", "2028-01-31");
+		SeeHeldBack("PositionMemberCard", ChrisId);
+	}
+
+	[Fact]
+	public void An_officer_is_asked_for_consent_as_well()
+	{
+		Change(Member(ChrisId, Chris, position: TreasurerId, accepted: "1.0"));
+		StartMeeting();
+		OpenPosition(TreasurerLongName);
+
+		Tablet.Tap("VerifyPositionYesButton");
+		Tablet.SeeText("AcceptTermsTitle", Chris);
+		Tablet.Tap("AcceptTermsDeclineButton");
+		Tablet.SeeNo("VerifyPositionPage", "AcceptTermsPopup");
+
+		Tablet.Tap("VerifyPositionYesButton");
+		Tablet.Tap("AcceptTermsAgreementCheckBox");
+		Tablet.Tap("AcceptTermsAcceptButton");
+		Tablet.See("MainPage");
+
+		FinishMeeting().ShouldContain("1 registrations recorded");
+		Sent($"/members/{ChrisId}/compliance").Bool("accepted").ShouldBe(true);
+	}
+
 	/// <summary>OnDevice.feature: "The consent popup names the person being asked".</summary>
 	[Fact]
 	public void Declining_consent_registers_nothing_and_agreeing_is_sent_to_Unity()
@@ -80,5 +136,24 @@ public sealed class VerifyFlow : UiTest
 		var consent = Sent($"/members/{MorganId}/compliance");
 		consent.Bool("accepted").ShouldBe(true);
 		consent.Str("version").ShouldBe(PolicyVersion);
+	}
+
+	/// <summary>The dots, then the details for as long as the button is down, then the dots again.</summary>
+	private void SeeHeldBack(string card, int memberId)
+	{
+		const string dots = "\u25CF\u25CF\u25CF";
+		void Hidden()
+		{
+			Tablet.SeeText($"{card}EmailText", $"{dots}@example.org");
+			Tablet.SeeText($"{card}MobileText", dots);
+		}
+
+		Hidden();
+		Tablet.WhileHolding($"{card}RevealButton", () =>
+		{
+			Tablet.SeeText($"{card}EmailText", $"member{memberId}@example.org");
+			Tablet.SeeText($"{card}MobileText", $"07400 123{memberId}");
+		});
+		Hidden();
 	}
 }

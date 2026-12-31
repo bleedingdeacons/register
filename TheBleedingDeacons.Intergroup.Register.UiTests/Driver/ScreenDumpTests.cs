@@ -70,4 +70,15 @@ public sealed class ScreenDumpTests
 		Tablet.Quote("Pat N").ShouldBe("'Pat%sN'");
 		Should.Throw<ArgumentException>(() => Tablet.Quote("it's"));
 	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData("../other.db")]
+	[InlineData("a/b.log")]
+	[InlineData("x'; rm -rf y")]
+	public void Only_a_name_Register_gives_an_export_can_be_deleted(string name)
+	{
+		// Refused before adb is run, so the serial names no device.
+		Should.Throw<ArgumentException>(() => new Tablet(new Adb("none")).DeleteExport(name));
+	}
 }

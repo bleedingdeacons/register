@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using TheBleedingDeacons.Intergroup.Register.Support;
 
 namespace TheBleedingDeacons.Intergroup.Register.UiTests.Driver;
@@ -11,6 +12,8 @@ namespace TheBleedingDeacons.Intergroup.Register.UiTests.Driver;
 public sealed class Tablet(Adb adb)
 {
 	private const string App = UiTestSettings.Package;
+
+	private const string ExportFolder = "/sdcard/Download/Intergroup Register";
 
 	private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
@@ -44,6 +47,24 @@ public sealed class Tablet(Adb adb)
 
 	/// <summary>Whether the app keeps a file, by its path under its own private folder.</summary>
 	public bool HasFile(string path) => adb.Try("shell", "run-as", App, "test", "-s", path).ExitCode == 0;
+
+	/// <summary>The files Register has put in the device's Downloads, where Diagnostics exports to.</summary>
+	public IReadOnlySet<string> Exports() =>
+		adb.Try("shell", "ls", "-1", $"'{ExportFolder}'") is (0, var names)
+			? names.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal)
+			: new HashSet<string>(StringComparer.Ordinal);
+
+	/// <summary>
+	/// Delete one export by name. The device's own Register exports to the same
+	/// folder, so a test passes only a name that was not there when it began.
+	/// </summary>
+	public void DeleteExport(string name)
+	{
+		if (name.Length == 0 || !name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.' or ' '))
+			throw new ArgumentException($"\"{name}\" is not a name Register gives an export.", nameof(name));
+
+		adb.Shell("rm", $"'{ExportFolder}/{name}'");
+	}
 
 	// ── Looking ───────────────────────────────────────────────────────
 
@@ -111,10 +132,10 @@ public sealed class Tablet(Adb adb)
 	public void TapBeside(string text, string id) =>
 		Press(Wait($"\"{id}\" beside \"{text}\"", s => s.FindBeside(text, id)));
 
-	/// <summary>Scroll down until a control is in sight, wherever it is on the page.</summary>
+	/// <summary>Scroll until a control is in sight: down to the end, then back up. A page may open where it was left.</summary>
 	public ScreenNode ScrollTo(string id) => ScrollUntil($"\"{id}\"", s => s.Find(id));
 
-	/// <summary>Scroll down to a row by its words.</summary>
+	/// <summary>Scroll to a row by its words.</summary>
 	public ScreenNode ScrollToText(string text) => ScrollUntil($"\"{text}\"", s => s.FindText(text));
 
 	/// <summary>Type into a field, replacing what was there, and put the keyboard away.</summary>
@@ -164,6 +185,58 @@ public sealed class Tablet(Adb adb)
 		Press(Wait("the calendar's OK", s => s.Find("button1")));
 	}
 
+	/// <summary>Open a date field and page forward through the calendar to a day.</summary>
+	public void ChooseDate(string id, DateOnly date)
+	{
+		ScrollTo(id);
+		Tap(id);
+		See("button1");
+
+		// Each day is described in full, "15 March 2028", in the device's own order.
+		var day = date.Day.ToString(CultureInfo.InvariantCulture);
+		var month = date.ToString("MMMM", CultureInfo.InvariantCulture);
+		var year = date.Year.ToString(CultureInfo.InvariantCulture);
+		for (var months = 0; months <= 24; months++)
+		{
+			if (Look().Nodes.FirstOrDefault(n => n.Text == day
+				&& n.Description.Contains(month, StringComparison.Ordinal)
+				&& n.Description.Contains(year, StringComparison.Ordinal)) is { } found)
+			{
+				Press(found);
+				Tap("button1");
+				SeeText(id, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+				return;
+			}
+
+			Tap("next");
+		}
+
+		throw new TimeoutException($"Paged two years on without finding {date:yyyy-MM-dd}. The device must be set to English.");
+	}
+
+	/// <summary>Keep a finger on a button while something is checked, then lift it.</summary>
+	public void WhileHolding(string id, Action check)
+	{
+		var node = Wait($"\"{id}\", enabled", s => s.ById(id).FirstOrDefault(n => n.Enabled));
+		adb.Shell("input", "motionevent", "DOWN", Pixels(node.CentreX), Pixels(node.CentreY));
+		try
+		{
+			check();
+		}
+		finally
+		{
+			adb.Shell("input", "motionevent", "UP", Pixels(node.CentreX), Pixels(node.CentreY));
+		}
+	}
+
+	/// <summary>Drag a list row to the left, for the buttons behind it.</summary>
+	public void SwipeLeft(string id)
+	{
+		var row = See(id);
+		var y = Pixels(row.CentreY);
+		adb.Shell("input", "swipe", Pixels(row.Right - ((row.Right - row.Left) / 10)), y, Pixels(row.CentreX), y, "400");
+	}
+
 	/// <summary>Open the side menu from its button in the title bar.</summary>
 	public void OpenMenu() =>
 		Press(Wait("the menu button", s => s.Nodes.FirstOrDefault(n => n.Description == "Open navigation drawer")));
@@ -174,21 +247,28 @@ public sealed class Tablet(Adb adb)
 	private ScreenNode ScrollUntil(string what, Func<ScreenDump, ScreenNode?> find)
 	{
 		string? previous = null;
+		var down = true;
 		for (var clock = Stopwatch.StartNew(); ;)
 		{
 			var screen = Look();
 			if (find(screen) is { } node)
 				return node;
 
-			// Unchanged after a swipe is the bottom, unless it was still loading.
+			// Unchanged after a swipe is the end, so go back the other way. Giving
+			// up waits for the clock, because the page may still have been loading.
 			var now = screen.Describe();
-			if (now == previous && clock.Elapsed > Patience)
-				throw new TimeoutException($"Scrolled to the end without finding {what}. On the screen:{Environment.NewLine}{now}");
+			if (now == previous)
+			{
+				if (clock.Elapsed > Patience)
+					throw new TimeoutException($"Scrolled both ways without finding {what}. On the screen:{Environment.NewLine}{now}");
+				down = !down;
+			}
+
 			previous = now;
 
 			if (screen.Nodes.Where(n => n.Scrollable).MaxBy(n => (n.Right - n.Left) * (n.Bottom - n.Top)) is { } list)
 			{
-				var step = (list.Bottom - list.Top) / 4;
+				var step = (list.Bottom - list.Top) / (down ? 4 : -4);
 				Swipe(list.CentreX, list.CentreY + step, list.CentreY - step);
 			}
 		}
@@ -215,5 +295,5 @@ public sealed class Tablet(Adb adb)
 		return $"'{text.Replace(" ", "%s", StringComparison.Ordinal)}'";
 	}
 
-	private static string Pixels(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+	private static string Pixels(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

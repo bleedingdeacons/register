@@ -102,7 +102,92 @@ public sealed class EditGroupFlow : UiTest
 		Tablet.SeeEnabled("EditGroupSaveButton", enabled: true);
 	}
 
-	/// <summary>To the list of a group's GSRs, for a group with more than one.</summary>
+	[Fact]
+	public void A_service_address_is_not_a_member_s_own_email()
+	{
+		StartMeeting();
+		EditGroup(Harbour);
+		Tablet.TapBeside(Alex, "EditGroupMemberEditButton");
+
+		Tablet.Type("EditGroupEmailEntry", "gsr@aa-bristol.org");
+		Tablet.SeeText("EditGroupEmailError", "not their aa-bristol.org service address");
+		Tablet.SeeEnabled("EditGroupSaveButton", enabled: false);
+	}
+
+	[Fact]
+	public void A_second_GSR_is_added_from_the_list()
+	{
+		StartMeeting();
+		EditGroup(Riverside);
+
+		Tablet.Tap("EditGroupAddButton");
+		Tablet.Type("EditGroupNameEntry", "Pat N");
+		Tablet.Type("EditGroupPhoneEntry", NewPhone);
+		Tablet.Type("EditGroupEmailEntry", "pat@example.org");
+		Tablet.Tap("EditGroupSaveButton");
+		Tablet.Tap("EditGroupFinishedButton");
+		Tablet.See("VerifyGroupPage");
+		Tablet.SeeText("2 Group Service Representatives");
+		GoHome();
+
+		FinishMeeting().ShouldContain("1 new members created");
+		Sent("/members/create").Int("home_group_id").ShouldBe(RiversideId);
+	}
+
+	[Fact]
+	public void Cancel_asks_before_it_loses_what_was_typed()
+	{
+		StartMeeting();
+		EditGroup(Harbour);
+		Tablet.TapBeside(Alex, "EditGroupMemberEditButton");
+		Tablet.Type("EditGroupNameEntry", "Alex C");
+
+		Tablet.Tap("EditGroupCancelButton");
+		Tablet.SeeText("You have unsaved changes");
+		Tablet.TapText("No");
+		Tablet.SeeText("EditGroupNameEntryInput", "Alex C");
+
+		Tablet.Tap("EditGroupCancelButton");
+		Tablet.TapText("Yes");
+		Tablet.SeeText("GroupMemberCardName", Alex);
+	}
+
+	[Fact]
+	public void Back_asks_before_it_loses_what_was_typed()
+	{
+		StartMeeting();
+		EditGroup(Harbour);
+		Tablet.TapBeside(Alex, "EditGroupMemberEditButton");
+		Tablet.Type("EditGroupNameEntry", "Alex C");
+
+		Tablet.Back();
+		Tablet.TapText("Keep Editing");
+		Tablet.SeeText("EditGroupNameEntryInput", "Alex C");
+
+		Tablet.Back();
+		Tablet.TapText("Discard");
+		Tablet.See("VerifyGroupPage");
+		Tablet.SeeText(Alex);
+	}
+
+	[Fact]
+	public void Removing_a_registered_group_s_only_GSR_unregisters_it()
+	{
+		StartMeeting();
+		OpenGroup(Riverside);
+		Tablet.Tap("VerifyGroupYesButton");
+		Tablet.See("MainPage");
+
+		EditGroup(Riverside);
+		Tablet.TapBeside(Jo, "EditGroupMemberRemoveButton");
+		Tablet.Tap("EditGroupFinishedButton");
+
+		Tablet.See("MainPage");
+		OpenFromMenu("Registrations");
+		Tablet.SeeText("OverviewGroupsSummary", "0 of 4 registered");
+	}
+
+	/// <summary>To the list of a group's GSRs, for a group that has any.</summary>
 	private void EditGroup(string name)
 	{
 		OpenGroup(name);

@@ -27,6 +27,50 @@ public sealed class SettingsFlow : UiTest
 		Tablet.Look().HasText("Front Desk").ShouldBeTrue();
 	}
 
+	/// <summary>Every switch but the screen code's: once that is on, no test can get back in.</summary>
+	[Theory]
+	[InlineData("SettingsEventLogSwitch")]
+	[InlineData("SettingsAutoRegisterPositionsSwitch")]
+	[InlineData("SettingsWelcomeEmailSwitch")]
+	[InlineData("SettingsAddPositionHolderSwitch")]
+	[InlineData("SettingsDebugLoggingSwitch")]
+	public void A_switch_is_remembered(string id)
+	{
+		Tablet.StartFresh();
+		OpenFromMenu("Settings");
+		Tablet.Set(id, on: !IsOn(id, out var before));
+
+		Tablet.Restart();
+		OpenFromMenu("Settings");
+		Tablet.ScrollTo(id).Checked.ShouldBe(!before);
+	}
+
+	[Fact]
+	public void Reset_Device_does_nothing_until_it_is_confirmed()
+	{
+		StartMeeting();
+		OpenFromMenu("Settings");
+		Tablet.ScrollTo("SettingsResetDeviceButton");
+		Tablet.Tap("SettingsResetDeviceButton");
+		Tablet.TapText("No, Keep Data");
+
+		OpenFromMenu("Registrations");
+		Tablet.SeeText("OverviewGroupsSummary", "0 of 4 registered");
+		OpenFromMenu("Home");
+		Tablet.SeeEnabled("MainGroupRepresentativeButton", enabled: true);
+	}
+
+	[Fact]
+	public void Better_Stack_says_when_the_site_has_not_set_it_up()
+	{
+		Tablet.StartFresh();
+		OpenFromMenu("Settings");
+		Tablet.Tap("SettingsApiSettingsButton");
+		Tablet.ScrollTo("ApiSettingsTestBetterStackButton");
+		Tablet.Tap("ApiSettingsTestBetterStackButton");
+		Tablet.SeeText("ApiSettingsBetterStackStatusMessage", "Better Stack is not set up on the site");
+	}
+
 	/// <summary>OnDevice.feature: "Reset Device deletes both logs".</summary>
 	[Fact]
 	public void Reset_Device_deletes_the_records_the_meeting_and_both_logs()
@@ -113,7 +157,7 @@ public sealed class SettingsFlow : UiTest
 		Tablet.See("EmailStatusOnlineLabel").Text.ShouldNotBe(online);
 	}
 
-	private const string RegistrationsLog = "files/Documents/registrations.log";
+	internal const string RegistrationsLog = "files/Documents/registrations.log";
 	private const string ComplianceLog = "files/Documents/compliance.log";
 
 	private bool IsOn(string id, out bool on) => on = Tablet.ScrollTo(id).Checked;

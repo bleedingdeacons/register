@@ -146,9 +146,10 @@ so a test can wait for `EditGroupPage`. On Android the id is the view's
 ### UI tests
 
 `TheBleedingDeacons.Intergroup.Register.UiTests` drives the real app on an
-Android device: registering, editing GSRs and position holders, moving a
-member, loading, starting, finishing and purging a meeting, and the settings
-and email pages. Each test starts from a newly wiped app and an invented
+Android device, one class in `Flows` to each part of the app: finding a group,
+registering, the Registrations page, editing GSRs and position holders, moving a
+member, the meeting itself, Settings and what its switches change, the email
+queue and Diagnostics. Each test starts from a newly wiped app and an invented
 intergroup, and most end by checking what reached Unity.
 
 ```powershell
@@ -165,6 +166,12 @@ Utils\ui-tests.ps1 -Serial <from "adb devices">
 - **They need a device, so CI does not run them.** Without
   `REGISTER_UITEST_SERIAL` they are skipped, and only the tests of the harness
   itself run. The device must be unlocked and online, and is in use until they finish.
+- **Not covered, because a test cannot reach them**: signing in to Freedom, the
+  screen code, sending an email (the app refuses a mail server without a trusted
+  certificate), the offline banner (going offline would cut off a wireless adb)
+  and the "Registered" popup's own button, which closes itself in three seconds.
+- **The device must be set to English**, for the calendar's month names. The
+  Diagnostics tests export to its Downloads and delete what they exported.
 - **Three of the `@manual` scenarios are covered here in full**: the stand-in's
   name, the consent popup and Reset Device. Two more are covered in part.
 

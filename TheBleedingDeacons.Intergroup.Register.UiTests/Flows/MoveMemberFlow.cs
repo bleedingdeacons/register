@@ -52,6 +52,56 @@ public sealed class MoveMemberFlow : UiTest
 		Unity.Posts("/update").ShouldBeEmpty();
 	}
 
+	[Fact]
+	public void The_page_names_who_is_already_there()
+	{
+		StartMeeting();
+		OpenMove(Lee);
+
+		Tablet.Choose("MoveMemberGroupPicker", Harbour);
+		Tablet.SeeText("MoveMemberGroupNote", Alex).ShouldContain(Sam);
+		Tablet.Choose("MoveMemberGroupPicker", Quayside);
+		Tablet.SeeText("MoveMemberGroupNote", "no other GSR");
+
+		Tablet.Choose("MoveMemberPositionPicker", Treasurer);
+		Tablet.SeeText("MoveMemberPositionNote", $"Also held by: {Chris}");
+		Tablet.Choose("MoveMemberPositionPicker", Archivist);
+		Tablet.SeeText("MoveMemberPositionNote", "Nobody else");
+	}
+
+	[Fact]
+	public void A_GSR_who_leaves_their_group_is_no_longer_its_GSR()
+	{
+		StartMeeting();
+		OpenMove(Jo);
+
+		Tablet.Choose("MoveMemberGroupPicker", "No group");
+		Tablet.Tap("MoveMemberMoveButton");
+		Tablet.SeeText($"Group: {Riverside} · GSR → No group");
+		ConfirmMove();
+		Tablet.SeeText("OverviewMemberRowGroup", "No group");
+		OpenFromMenu("Home");
+
+		FinishMeeting().ShouldContain("1 members updated");
+		Sent($"/members/{JoId}/update").Bool("is_gsr").ShouldBe(false);
+	}
+
+	[Fact]
+	public void Only_the_rotation_date_can_be_changed()
+	{
+		StartMeeting();
+		OpenMove(Chris);
+
+		Tablet.ChooseDate("MoveMemberRotationDatePicker", new DateOnly(2028, 3, 15));
+		Tablet.Tap("MoveMemberMoveButton");
+		Tablet.SeeText("Rotation: 2028-01-31 → 2028-03-15");
+		ConfirmMove();
+		OpenFromMenu("Home");
+
+		FinishMeeting();
+		Sent($"/members/{ChrisId}/update").Str("intergroup_position_rotation").ShouldBe("2028-03-15");
+	}
+
 	/// <summary>To Move Member, for the only member the search leaves in the list.</summary>
 	private void OpenMove(string name)
 	{

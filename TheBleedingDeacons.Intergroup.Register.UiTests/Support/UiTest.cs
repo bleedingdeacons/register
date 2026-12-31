@@ -1,6 +1,8 @@
 using TheBleedingDeacons.Intergroup.Register.Specs.Support;
 using TheBleedingDeacons.Intergroup.Register.Support;
 using TheBleedingDeacons.Intergroup.Register.UiTests.Driver;
+using TheBleedingDeacons.Unity.Models;
+using PrivacyPolicy = TheBleedingDeacons.Intergroup.Register.Models.PrivacyPolicy;
 using static TheBleedingDeacons.Intergroup.Register.UiTests.Support.SampleIntergroup;
 
 namespace TheBleedingDeacons.Intergroup.Register.UiTests.Support;
@@ -40,12 +42,29 @@ public abstract class UiTest : IDisposable
 
 	protected FakeUnity Unity => _server.Unity;
 
+	/// <summary>The privacy policy the site publishes. Null is a site that publishes none.</summary>
+	protected PrivacyPolicy? Policy
+	{
+		get => _server.Policy;
+		set => _server.Policy = value;
+	}
+
 	public void Dispose()
 	{
 		_server.Dispose();
 		GC.SuppressFinalize(this);
 		_server.Failure.ShouldBeNull("The stand-in Unity failed, so this test says nothing about the app.");
 	}
+
+	// ── Changing the sample, before the tablet loads it ───────────────
+
+	/// <summary>Put this in place of the sample member with the same id.</summary>
+	protected void Change(Member member) =>
+		Unity.Members[Unity.Members.FindIndex(m => m.Id == member.Id)] = member;
+
+	/// <summary>Put this in place of the sample group with the same id.</summary>
+	protected void Change(Group group) =>
+		Unity.Groups[Unity.Groups.FindIndex(g => g.Id == group.Id)] = group;
 
 	// ── What nearly every test does first ─────────────────────────────
 
@@ -70,15 +89,30 @@ public abstract class UiTest : IDisposable
 	/// <summary>From the main page to a group's "Is this correct?".</summary>
 	protected void OpenGroup(string name)
 	{
-		Tablet.Tap("MainGroupRepresentativeButton");
-		Tablet.Tap("TypeSelectionFaceToFaceButton");
-		Tablet.See("DaySelectionPage");
-		Tablet.ScrollToText(Day);
-		Tablet.TapText(Day);
-		Tablet.See("GroupSelectionPage");
+		OpenDay("TypeSelectionFaceToFaceButton", Day);
 		Tablet.ScrollToText(name);
 		Tablet.TapText(name);
 		Tablet.See("VerifyGroupPage");
+	}
+
+	/// <summary>From the main page to the groups that meet on a day, face to face or online.</summary>
+	protected void OpenDay(string typeButton, string day)
+	{
+		Tablet.Tap("MainGroupRepresentativeButton");
+		Tablet.Tap(typeButton);
+		Tablet.See("DaySelectionPage");
+		Tablet.ScrollToText(day);
+		Tablet.TapText(day);
+		Tablet.See("GroupSelectionPage");
+	}
+
+	/// <summary>Set one of the switches in Settings, from any page with the menu button, and go home.</summary>
+	protected void SetInSettings(string id, bool on)
+	{
+		OpenFromMenu("Settings");
+		Tablet.Set(id, on);
+		OpenFromMenu("Home");
+		Tablet.See("MainPage");
 	}
 
 	/// <summary>From the main page to a position's "Is this correct?".</summary>
