@@ -85,6 +85,83 @@ public sealed class EditPositionFlow : UiTest
 		created.Str("intergroup_position_rotation").ShouldBe(DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 	}
 
+	[Fact]
+	public void A_new_rotation_date_reaches_Unity()
+	{
+		StartMeeting();
+		EditPosition(TreasurerLongName);
+
+		Tablet.TapBeside(Chris, "EditPositionHolderEditButton");
+		Tablet.ChooseDate("EditPositionRotationDatePicker", new DateOnly(2028, 3, 15));
+		Tablet.Tap("EditPositionSaveButton");
+		Tablet.Tap("EditPositionOkButton");
+		Tablet.SeeText("PositionMemberCardRotation", "2028-03-15");
+		GoHome();
+
+		FinishMeeting().ShouldContain("1 members updated");
+		Sent($"/members/{ChrisId}/update").Str("intergroup_position_rotation").ShouldBe("2028-03-15");
+	}
+
+	[Fact]
+	public void Cancelling_the_page_asks_first_and_then_undoes_a_removal()
+	{
+		StartMeeting();
+		EditPosition(TreasurerLongName);
+
+		Tablet.TapBeside(Chris, "EditPositionHolderRemoveButton");
+		Tablet.Tap("EditPositionCancelPageButton");
+		Tablet.TapText("Keep Editing");
+		Tablet.See("EditPositionHolderUndoButton");
+		Tablet.Tap("EditPositionCancelPageButton");
+		Tablet.TapText("Discard");
+
+		Tablet.See("VerifyPositionPage");
+		Tablet.SeeText(Chris);
+		GoHome();
+		FinishMeeting().ShouldContain("0 members updated");
+		Unity.Posts("/update").ShouldBeEmpty();
+	}
+
+	[Fact]
+	public void Cancel_asks_before_it_loses_what_was_typed()
+	{
+		StartMeeting();
+		EditPosition(TreasurerLongName);
+		Tablet.TapBeside(Chris, "EditPositionHolderEditButton");
+		Tablet.Type("EditPositionNameEntry", "Chris Q");
+
+		Tablet.Tap("EditPositionCancelEditButton");
+		Tablet.TapText("No");
+		Tablet.SeeText("EditPositionNameEntryInput", "Chris Q");
+
+		Tablet.Tap("EditPositionCancelEditButton");
+		Tablet.TapText("Yes");
+		Tablet.SeeText("PositionMemberCardName", Chris);
+	}
+
+	[Fact]
+	public void The_form_says_what_is_wrong_and_will_not_save_it()
+	{
+		StartMeeting();
+		EditPosition(TreasurerLongName);
+		Tablet.TapBeside(Chris, "EditPositionHolderEditButton");
+
+		Tablet.Type("EditPositionNameEntry", Jo);
+		Tablet.SeeText("EditPositionNameError", "already exists");
+		Tablet.Type("EditPositionNameEntry", Chris);
+
+		Tablet.Type("EditPositionPhoneEntry", "12");
+		Tablet.SeeText("EditPositionPhoneError", "check the phone number");
+		Tablet.Type("EditPositionPhoneEntry", NewPhone);
+
+		Tablet.Type("EditPositionEmailEntry", "treasurer@aa-bristol.org");
+		Tablet.SeeText("EditPositionEmailError", "not their aa-bristol.org service address");
+		Tablet.Tap("EditPositionSaveButton");
+		Tablet.SeeText("Please fix the form errors before saving.");
+		Tablet.TapText("OK");
+		Tablet.See("EditPositionSaveButton");
+	}
+
 	private void EditPosition(string longName)
 	{
 		OpenPosition(longName);

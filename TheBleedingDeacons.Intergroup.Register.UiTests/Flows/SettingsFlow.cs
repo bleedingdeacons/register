@@ -29,6 +29,60 @@ public sealed class SettingsFlow : UiTest
 		Tablet.Look().HasText("Front Desk").ShouldBeTrue();
 	}
 
+	/// <summary>All but the screen code's: once that is on, no test can get back in.</summary>
+	[Fact]
+	public void Every_other_switch_is_remembered()
+	{
+		// In the order they are on the page, because the page is only scrolled down.
+		string[] switches =
+		[
+			"SettingsEventLogSwitch",
+			"SettingsAutoRegisterPositionsSwitch",
+			"SettingsWelcomeEmailSwitch",
+			"SettingsAddPositionHolderSwitch",
+			"SettingsDebugLoggingSwitch",
+		];
+		Tablet.StartFresh();
+		OpenFromMenu("Settings");
+		var before = new Dictionary<string, bool>(StringComparer.Ordinal);
+		foreach (var id in switches)
+		{
+			Tablet.Set(id, on: !IsOn(id, out var on));
+			before[id] = on;
+		}
+
+		Tablet.Restart();
+		OpenFromMenu("Settings");
+		foreach (var id in switches)
+			Tablet.ScrollTo(id).Checked.ShouldBe(!before[id], id);
+	}
+
+	[Fact]
+	public void Reset_Device_does_nothing_until_it_is_confirmed()
+	{
+		StartMeeting();
+		OpenFromMenu("Settings");
+		Tablet.ScrollTo("SettingsResetDeviceButton");
+		Tablet.Tap("SettingsResetDeviceButton");
+		Tablet.TapText("No, Keep Data");
+
+		OpenFromMenu("Registrations");
+		Tablet.SeeText("OverviewGroupsSummary", "0 of 4 registered");
+		OpenFromMenu("Home");
+		Tablet.SeeEnabled("MainGroupRepresentativeButton", enabled: true);
+	}
+
+	[Fact]
+	public void Better_Stack_says_when_the_site_has_not_set_it_up()
+	{
+		Tablet.StartFresh();
+		OpenFromMenu("Settings");
+		Tablet.Tap("SettingsApiSettingsButton");
+		Tablet.ScrollTo("ApiSettingsTestBetterStackButton");
+		Tablet.Tap("ApiSettingsTestBetterStackButton");
+		Tablet.SeeText("ApiSettingsBetterStackStatusMessage", "Better Stack is not set up on the site");
+	}
+
 	/// <summary>OnDevice.feature: "Reset Device deletes both logs".</summary>
 	[Fact]
 	public void Reset_Device_deletes_the_records_the_meeting_and_both_logs()
