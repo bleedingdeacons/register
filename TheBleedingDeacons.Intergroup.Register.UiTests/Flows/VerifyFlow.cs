@@ -81,4 +81,49 @@ public sealed class VerifyFlow : UiTest
 		consent.Bool("accepted").ShouldBe(true);
 		consent.Str("version").ShouldBe(PolicyVersion);
 	}
+
+	[Fact]
+	public void An_officer_s_details_are_masked_until_Reveal_is_held()
+	{
+		StartMeeting();
+		OpenPosition(TreasurerLongName);
+		Tablet.SeeText("PositionMemberCardRotation", "2028-01-31");
+		SeeMasked();
+
+		Tablet.WhileHolding("PositionMemberCardRevealButton", () =>
+		{
+			Tablet.SeeText("PositionMemberCardEmailText", $"member{ChrisId}@example.org");
+			Tablet.SeeText("PositionMemberCardMobileText", $"07400 123{ChrisId}");
+		});
+
+		SeeMasked();
+
+		void SeeMasked()
+		{
+			Tablet.SeeText("PositionMemberCardEmailText", "\u25CF@example.org");
+			Tablet.SeeText("PositionMemberCardMobileText", "\u25CF 3405");
+		}
+	}
+
+	[Fact]
+	public void An_officer_is_asked_for_consent_as_well()
+	{
+		Unity.Members.RemoveAll(m => m.Id == ChrisId);
+		Unity.Members.Add(Member(ChrisId, Chris, position: TreasurerId, accepted: "1.0"));
+		StartMeeting();
+		OpenPosition(TreasurerLongName);
+
+		Tablet.Tap("VerifyPositionYesButton");
+		Tablet.SeeText("AcceptTermsTitle", Chris);
+		Tablet.Tap("AcceptTermsDeclineButton");
+		Tablet.SeeNo("VerifyPositionPage", "AcceptTermsPopup");
+
+		Tablet.Tap("VerifyPositionYesButton");
+		Tablet.Tap("AcceptTermsAgreementCheckBox");
+		Tablet.Tap("AcceptTermsAcceptButton");
+		Tablet.See("MainPage");
+
+		FinishMeeting().ShouldContain("1 registrations recorded");
+		Sent($"/members/{ChrisId}/compliance").Bool("accepted").ShouldBe(true);
+	}
 }

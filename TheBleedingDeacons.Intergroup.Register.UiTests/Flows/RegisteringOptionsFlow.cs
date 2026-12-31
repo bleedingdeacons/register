@@ -134,4 +134,19 @@ public sealed class RegisteringOptionsFlow : UiTest
 		Tablet.SeeText("EmailStatusRowTo", $"member{JoId}@example.org");
 		Tablet.SeeText("EmailStatusRowSubject", $"Registered: {Riverside}");
 	}
+
+	[Fact]
+	public void No_welcome_email_is_queued_while_the_switch_is_off()
+	{
+		StartMeeting();
+		Switch("SettingsWelcomeEmailSwitch", on: false);
+
+		OpenGroup(Riverside);
+		Tablet.Tap("VerifyGroupYesButton");
+		Tablet.See("MainPage");
+
+		OpenFromMenu("Settings");
+		Tablet.Tap("SettingsEmailStatusButton");
+		Tablet.SeeText("No emails in queue");
+	}
 }

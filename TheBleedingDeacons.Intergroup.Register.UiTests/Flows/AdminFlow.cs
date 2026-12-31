@@ -1,5 +1,6 @@
 using System.Net;
 using TheBleedingDeacons.Intergroup.Register.UiTests.Support;
+using TheBleedingDeacons.Unity.Models;
 using static TheBleedingDeacons.Intergroup.Register.UiTests.Support.SampleIntergroup;
 
 namespace TheBleedingDeacons.Intergroup.Register.UiTests.Flows;
@@ -112,4 +113,49 @@ public sealed class AdminFlow : UiTest
 		OpenFromMenu("Registrations");
 		Tablet.SeeText("OverviewGroupsSummary", "0 of 0 registered");
 	}
+
+	[Fact]
+	public void Only_one_meeting_can_be_picked_and_that_is_the_one_that_starts()
+	{
+		const string february = "February Intergroup";
+		Unity.IntergroupMeetings.Add(new IntergroupMeeting { Id = 502, Title = february, Date = "2027-02-11" });
+		LoadUnity();
+		Tablet.SeeText(february);
+
+		Tablet.TapBeside(MeetingTitle, "AdminMeetingRowCheckBox");
+		SeePicked(MeetingTitle, picked: true);
+		Tablet.TapBeside(february, "AdminMeetingRowCheckBox");
+		SeePicked(february, picked: true);
+		SeePicked(MeetingTitle, picked: false);
+
+		Tablet.Tap("AdminStartMeetingButton");
+		Tablet.See("MainPage");
+		OpenFromMenu("Administration");
+		Tablet.SeeText("AdminActiveMeetingTitle", february);
+		Tablet.SeeText("AdminActiveMeetingDate", "2027-02-11");
+	}
+
+	[Fact]
+	public void Finishing_and_purging_do_nothing_until_they_are_confirmed()
+	{
+		StartMeeting();
+		OpenFromMenu("Administration");
+		Tablet.Tap("AdminFinishMeetingButton");
+		Tablet.TapText("Cancel");
+		Tablet.SeeText("AdminActiveMeetingTitle", MeetingTitle);
+
+		Tablet.Tap("AdminFinishMeetingButton");
+		Tablet.TapText("Yes, Finish");
+		Tablet.SeeText("AdminFinishSummary", "Pushed to Unity");
+
+		Tablet.Tap("AdminPurgeDatabaseButton");
+		Tablet.TapText("No, Keep Data");
+		Tablet.See("AdminPurgeDatabaseButton");
+		OpenFromMenu("Registrations");
+		Tablet.SeeText("OverviewGroupsSummary", "0 of 4 registered");
+	}
+
+	private void SeePicked(string title, bool picked) =>
+		Tablet.Wait($"\"{title}\" {(picked ? "picked" : "not picked")}", s =>
+			s.FindBeside(title, "AdminMeetingRowCheckBox") is { } box && box.Checked == picked ? box : null);
 }

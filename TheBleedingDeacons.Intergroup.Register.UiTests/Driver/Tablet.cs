@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using TheBleedingDeacons.Intergroup.Register.Support;
 
 namespace TheBleedingDeacons.Intergroup.Register.UiTests.Driver;
@@ -64,7 +65,7 @@ public sealed class Tablet(Adb adb)
 			throw new ArgumentException($"\"{fileName}\" is not one file's name.", nameof(fileName));
 
 		var path = $"'/sdcard/Download/Intergroup Register/{fileName}'";
-		var size = long.Parse(adb.Shell("stat", "-c", "%s", path).Trim(), System.Globalization.CultureInfo.InvariantCulture);
+		var size = long.Parse(adb.Shell("stat", "-c", "%s", path).Trim(), CultureInfo.InvariantCulture);
 		adb.Shell("rm", path);
 		return size;
 	}
@@ -208,6 +209,43 @@ public sealed class Tablet(Adb adb)
 		Press(Wait("the calendar's OK", s => s.Find("button1")));
 	}
 
+	/// <summary>Open a date field and page forward through the calendar to a day.</summary>
+	public void ChooseDate(string id, DateOnly date)
+	{
+		ScrollTo(id);
+		Tap(id);
+		See("button1");
+
+		// Each day is described in full, "15 March 2028", in the device's own order.
+		var day = date.Day.ToString(CultureInfo.InvariantCulture);
+		var month = date.ToString("MMMM", CultureInfo.InvariantCulture);
+		var year = date.Year.ToString(CultureInfo.InvariantCulture);
+		for (var months = 0; months <= 24; months++)
+		{
+			if (Look().Nodes.FirstOrDefault(n => n.Text == day
+				&& n.Description.Contains(month, StringComparison.Ordinal)
+				&& n.Description.Contains(year, StringComparison.Ordinal)) is { } found)
+			{
+				Press(found);
+				Tap("button1");
+				SeeText(id, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+				return;
+			}
+
+			Tap("next");
+		}
+
+		throw new TimeoutException($"Paged two years on without finding {date:yyyy-MM-dd}. The device must be set to English.");
+	}
+
+	/// <summary>Drag a list row to the left, for the buttons behind it.</summary>
+	public void SwipeLeft(string id)
+	{
+		var row = See(id);
+		var y = Pixels(row.CentreY);
+		adb.Shell("input", "swipe", Pixels(row.Right - ((row.Right - row.Left) / 10)), y, Pixels(row.CentreX), y, "400");
+	}
+
 	/// <summary>Open the side menu from its button in the title bar.</summary>
 	public void OpenMenu() =>
 		Press(Wait("the menu button", s => s.Nodes.FirstOrDefault(n => n.Description == "Open navigation drawer")));
@@ -272,5 +310,5 @@ public sealed class Tablet(Adb adb)
 		return $"'{text.Replace(" ", "%s", StringComparison.Ordinal)}'";
 	}
 
-	private static string Pixels(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+	private static string Pixels(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

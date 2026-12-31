@@ -86,4 +86,19 @@ public sealed class UpkeepFlow : UiTest
 		// Together, because the note of what has been sent is empty until something has.
 		Tablet.Exports().Except(before).ToList().Sum(Tablet.CollectExport).ShouldBeGreaterThan(0);
 	}
+
+	[Fact]
+	public void Refresh_takes_away_a_policy_the_site_has_withdrawn()
+	{
+		LoadUnity();
+		OpenFromMenu("Settings");
+		Tablet.ScrollTo("SettingsPrivacyPolicyVersion").Text.ShouldBe(PolicyVersion);
+
+		Policy = null;
+		Tablet.ScrollTo("SettingsRefreshPrivacyPolicyButton");
+		Tablet.Tap("SettingsRefreshPrivacyPolicyButton");
+
+		Tablet.ScrollTo("SettingsPrivacyPolicyStatus").Text.ShouldContain("No active privacy policy is published");
+		Tablet.SeeNo("SettingsPage", "SettingsPrivacyPolicyVersion");
+	}
 }
